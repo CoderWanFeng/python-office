@@ -577,4 +577,42 @@ MODULES = {
             },
         },
     },
+    "ppt": {
+        "module": "office.api.ppt",
+        "help": "PPT: convert to PDF/images, merge",
+        "platforms": ["win32"],
+        "commands": {
+            "ppt2pdf": {
+                "help": "Convert PowerPoint to PDF",
+                "params": [
+                    {"name": "path", "positional": True, "metavar": "PPT",
+                     "help": "input PowerPoint file path"},
+                    {"name": "output_path", "default": "./",
+                     "help": "output directory for PDF (default: current directory)"},
+                ],
+            },
+            "ppt2img": {
+                "help": "Convert PowerPoint to images",
+                "params": [
+                    {"name": "input_path", "positional": True, "metavar": "PPT",
+                     "help": "input PowerPoint file or folder path"},
+                    {"name": "output_path", "default": "./",
+                     "help": "storage location for result images (default: current directory)"},
+                    {"name": "merge", "flag": True,
+                     "help": "merge into one long image"},
+                ],
+            },
+            "merge4ppt": {
+                "help": "Merge multiple PowerPoint files",
+                "params": [
+                    {"name": "input_path", "positional": True, "metavar": "PATH",
+                     "help": "input folder containing PPT files to merge"},
+                    {"name": "output_path", "default": "./",
+                     "help": "output directory for merged file (default: current directory)"},
+                    {"name": "output_name", "default": "merge4ppt.pptx",
+                     "help": "merged PowerPoint filename"},
+                ],
+            },
+        },
+    },
 }
