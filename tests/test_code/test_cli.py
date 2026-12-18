@@ -109,12 +109,13 @@ def test_registry_params_are_wellformed():
 
 def test_registry_covers_core_modules():
     # 第一波 7 个跨平台核心模块 + 第二波逐步加入的 Windows-only 模块
-    # word 是第二波加入的，依赖 poword（仅 Windows）
+    # word 依赖 poword、ppt 依赖 poppt（均仅 Windows）
     assert set(commands.MODULES) == {
-        "pdf", "excel", "tools", "image", "file", "markdown", "finance", "word",
+        "pdf", "excel", "tools", "image", "file", "markdown", "finance",
+        "word", "ppt",
     }
     total = sum(len(m["commands"]) for m in commands.MODULES.values())
-    assert total == 47  # 42 (first wave) + 5 (word)
+    assert total == 50  # 42 (first wave) + 5 (word) + 3 (ppt)
 
 
 def test_registry_core_modules_are_cross_platform():
@@ -130,6 +131,13 @@ def test_registry_word_is_windows_only():
     assert set(word["commands"]) == {
         "docx2pdf", "merge4docx", "doc2docx", "docx2doc", "docx4imgs",
     }
+
+
+def test_registry_ppt_is_windows_only():
+    ppt = commands.MODULES["ppt"]
+    assert ppt["module"] == "office.api.ppt"
+    assert ppt["platforms"] == ["win32"]
+    assert set(ppt["commands"]) == {"ppt2pdf", "ppt2img", "merge4ppt"}
 
 
 # ---------------------------------------------------------------------------
@@ -210,6 +218,27 @@ def test_parse_tools_commands():
     assert (args.to_lang, args.content, args.from_lang) == ("english", "你好", "zh")
 
 
+def test_parse_ppt2pdf_defaults():
+    args = build_parser().parse_args(["ppt", "ppt2pdf", "demo.pptx"])
+    assert args.path == "demo.pptx"
+    assert args.output_path == "./"
+
+
+def test_parse_ppt2img_merge_flag():
+    off = build_parser().parse_args(["ppt", "ppt2img", "demo.pptx"])
+    on = build_parser().parse_args(
+        ["ppt", "ppt2img", "demo.pptx", "--output-path", "imgs", "--merge"])
+    assert off.merge is False and off.output_path == "./"
+    assert on.merge is True and on.output_path == "imgs"
+
+
+def test_parse_merge4ppt_defaults():
+    args = build_parser().parse_args(["ppt", "merge4ppt", "slides_dir"])
+    assert args.input_path == "slides_dir"
+    assert args.output_path == "./"
+    assert args.output_name == "merge4ppt.pptx"
+
+
 # ---------------------------------------------------------------------------
 # 5. 分发：经 stub 依赖直达 office.api → po* 层
 # ---------------------------------------------------------------------------
@@ -256,6 +285,23 @@ def test_dispatch_merge2pdf_delegates_to_popdf(capsys):
     popdf.merge2pdf.assert_called_once_with(
         input_file_list=["a.pdf", "b.pdf"], output_file="merged.pdf")
     assert capsys.readouterr().out == ""  # 返回 None 时文本模式不输出
+
+
+def test_dispatch_ppt2img_delegates_to_poppt(capsys):
+    poppt = sys.modules["poppt"]
+    poppt.ppt2img = mock.MagicMock(return_value=None)
+    code = main(["ppt", "ppt2img", "demo.pptx", "--output-path", "imgs", "--merge"])
+    assert code == 0
+    poppt.ppt2img.assert_called_once_with(
+        input_path="demo.pptx", output_path="imgs", merge=True)
+    assert capsys.readouterr().out == ""
+
+
+def test_dispatch_ppt_platform_guard(monkeypatch, capsys):
+    monkeypatch.setattr(sys, "platform", "linux")
+    code = main(["ppt", "ppt2pdf", "demo.pptx"])
+    assert code == 1
+    assert "only available on: win32" in capsys.readouterr().err
 
 
 def test_dispatch_runtime_error_text_mode(capsys):
