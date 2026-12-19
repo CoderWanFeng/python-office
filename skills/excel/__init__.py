@@ -12,6 +12,9 @@ from .excel_dedupe import excel_dedupe
 from .excel_column_stats import excel_column_stats
 from .excel2json import excel2json
 from .excel2csv import excel2csv
+from .excel_find_replace import excel_find_replace
+from .excel_filter import excel_filter
+from .excel_sort import excel_sort
 
 __all__ = [
     'fake2excel',
@@ -26,4 +29,7 @@ __all__ = [
     'excel_column_stats',
     'excel2json',
     'excel2csv',
+    'excel_find_replace',
+    'excel_filter',
+    'excel_sort',
 ]
