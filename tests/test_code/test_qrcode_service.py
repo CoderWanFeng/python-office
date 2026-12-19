@@ -94,7 +94,8 @@ class TestQrcodeService(unittest.TestCase):
 
         service.assert_called_once_with(qrcode_path="qr.png")
         self.assertEqual(result, "decoded-text")
-        printed.assert_called_once_with("decoded-text")
+        # 返回值由调用方（CLI 等）打印，api 自身 print 会让 po image decode_qrcode 输出两遍
+        printed.assert_not_called()
 
 
 if __name__ == "__main__":

@@ -185,7 +185,6 @@ def decode_qrcode(qrcode_path):
     from office.lib.image.qrcode_service import decode_qrcode as _decode_qrcode
 
     result = _decode_qrcode(qrcode_path=qrcode_path)
-    print(result)
     return result
 
 
