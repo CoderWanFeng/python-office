@@ -110,11 +110,13 @@ def test_registry_params_are_wellformed():
 def test_registry_covers_core_modules():
     # 第一波 7 个跨平台核心模块 + 第二波逐步加入的 Windows-only 模块
     # word 是第二波加入的，依赖 poword（仅 Windows）
+    # video 是第三波加入的，依赖 povideo / moviepy（跨平台）
     assert set(commands.MODULES) == {
-        "pdf", "excel", "tools", "image", "file", "markdown", "finance", "word",
+        "pdf", "excel", "tools", "image", "file", "markdown", "finance",
+        "word", "video",
     }
     total = sum(len(m["commands"]) for m in commands.MODULES.values())
-    assert total == 47  # 42 (first wave) + 5 (word)
+    assert total == 57  # 42 (first wave) + 5 (word) + 10 (video)
 
 
 def test_registry_core_modules_are_cross_platform():
@@ -129,6 +131,16 @@ def test_registry_word_is_windows_only():
     assert word["platforms"] == ["win32"]
     assert set(word["commands"]) == {
         "docx2pdf", "merge4docx", "doc2docx", "docx2doc", "docx4imgs",
+    }
+
+
+def test_registry_video_is_cross_platform():
+    video = commands.MODULES["video"]
+    assert video["platforms"] is None
+    assert set(video["commands"]) == {
+        "video2mp3", "audio2txt", "mark2video", "txt2mp3",
+        "cut_video", "cut_audio", "crop_video",
+        "concat_videos", "concat_audios", "add_audio_to_video",
     }
 
 
@@ -210,6 +222,48 @@ def test_parse_tools_commands():
     assert (args.to_lang, args.content, args.from_lang) == ("english", "你好", "zh")
 
 
+def test_parse_video_txt2mp3_defaults_and_bool():
+    default = build_parser().parse_args(["video", "txt2mp3"])
+    assert default.content == "程序员晚枫"
+    assert default.file is None
+    assert default.mp3 == "./程序员晚枫.mp3"
+    assert default.speak is True
+    custom = build_parser().parse_args(
+        ["video", "txt2mp3", "--content", "你好", "--file", "a.txt",
+         "--mp3", "a.mp3", "--speak", "false"])
+    assert (custom.content, custom.file, custom.mp3) == ("你好", "a.txt", "a.mp3")
+    assert custom.speak is False
+
+
+def test_parse_video_edit_options():
+    args = build_parser().parse_args(
+        ["video", "cut_video", "a.mp4", "--start-time", "00:00:10",
+         "--end-time", "30", "--output-path", "./out", "--output-name", "b.mp4"])
+    assert args.video_path == "a.mp4"
+    assert (args.start_time, args.end_time) == ("00:00:10", "30")
+    assert (args.output_path, args.output_name) == ("./out", "b.mp4")
+
+    args = build_parser().parse_args(
+        ["video", "crop_video", "a.mp4", "--x2", "640", "--height", "480"])
+    assert (args.x1, args.y1, args.x2, args.y2) == (0, 0, 640, None)
+    assert (args.width, args.height) == (None, 480)
+
+
+def test_parse_video_concat_and_audio2txt():
+    args = build_parser().parse_args(
+        ["video", "concat_videos", "a.mp4", "b.mp4", "--output-name", "out.mp4"])
+    assert args.video_list == ["a.mp4", "b.mp4"]
+    assert args.output_path == "./" and args.output_name == "out.mp4"
+
+    with pytest.raises(SystemExit):
+        build_parser().parse_args(["video", "audio2txt", "a.mp3"])
+    args = build_parser().parse_args(
+        ["video", "audio2txt", "a.mp3", "--appid", "id",
+         "--secret-id", "sid", "--secret-key", "key"])
+    assert (args.audio_path, args.appid, args.secret_id, args.secret_key) == (
+        "a.mp3", "id", "sid", "key")
+
+
 # ---------------------------------------------------------------------------
 # 5. 分发：经 stub 依赖直达 office.api → po* 层
 # ---------------------------------------------------------------------------
@@ -258,6 +312,30 @@ def test_dispatch_merge2pdf_delegates_to_popdf(capsys):
     assert capsys.readouterr().out == ""  # 返回 None 时文本模式不输出
 
 
+def test_dispatch_video2mp3_delegates_to_povideo(capsys):
+    povideo = sys.modules["povideo"]
+    povideo.video2mp3 = mock.MagicMock(return_value=None)
+    code = main(["video", "video2mp3", "a.mp4", "--mp3-name", "a.mp3",
+                 "--output-path", "./out"])
+    assert code == 0
+    povideo.video2mp3.assert_called_once_with(
+        path="a.mp4", mp3_name="a.mp3", output_path="./out")
+    assert capsys.readouterr().out == ""
+
+
+def test_dispatch_cut_video_delegates_to_moviepy(tmp_path, capsys):
+    moviepy = sys.modules["moviepy"]
+    moviepy.VideoFileClip = mock.MagicMock()
+    code = main(["video", "cut_video", "a.mp4", "--start-time", "10",
+                 "--end-time", "20", "--output-path", str(tmp_path)])
+    assert code == 0
+    clip = moviepy.VideoFileClip.return_value
+    moviepy.VideoFileClip.assert_called_once_with("a.mp4")
+    clip.subclipped.assert_called_once_with(10.0, 20.0)
+    clip.close.assert_called_once()
+    assert capsys.readouterr().out == ""
+
+
 def test_dispatch_runtime_error_text_mode(capsys):
     _configure_wftools(url2ip=mock.MagicMock(side_effect=ValueError("boom")))
     code = main(["tools", "url2ip", "example.com"])
@@ -289,7 +367,7 @@ def test_jsonable_handles_common_types():
 
     value = output._jsonable({"path": Path("/tmp/a"), "items": (1, "x"),
                               "flag": True, "none": None, "obj": object()})
-    assert value["path"] == "/tmp/a"
+    assert value["path"] == str(Path("/tmp/a"))
     assert value["items"] == [1, "x"]
     assert value["flag"] is True and value["none"] is None
     assert isinstance(value["obj"], str)
