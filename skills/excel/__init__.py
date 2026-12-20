@@ -12,6 +12,7 @@ from .excel_dedupe import excel_dedupe
 from .excel_column_stats import excel_column_stats
 from .excel2json import excel2json
 from .excel2csv import excel2csv
+from .excel2word import excel2word
 
 __all__ = [
     'fake2excel',
@@ -26,4 +27,5 @@ __all__ = [
     'excel_column_stats',
     'excel2json',
     'excel2csv',
+    'excel2word',
 ]
