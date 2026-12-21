@@ -83,6 +83,10 @@ def pdf2docx(input_file=None, output_file=None, input_path=None, output_path=Non
         popdf.pdf2docx(input_file=input_file, output_file=output_file)
     elif input_file is not None and output_file is not None:  # 优先单个识别
         popdf.pdf2docx(input_file=input_file, output_file=output_file)
+    elif input_file is not None:
+        # 仅传入 input_file 时（如 `po pdf pdf2docx a.pdf`），默认输出到同目录同名 .docx
+        output_file = str(Path(input_file).with_suffix(".docx"))
+        popdf.pdf2docx(input_file=input_file, output_file=output_file)
     elif input_path is not None and output_path is not None:
         popdf.pdf2docx(input_path=input_path, output_path=output_path)
 

@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 import xlrd, xlwt
 import openpyxl
 import datetime
@@ -40,6 +41,12 @@ def _to_valid_sheet_name(value, used_names: set) -> str:
     return candidate
 
 
+def _build_split_output_path(filepath: str, datetime_str: str) -> str:
+    """基于原始文件路径生成拆分输出路径，仅修改文件名后缀避免误伤父目录名。"""
+    src = Path(filepath)
+    return str(src.with_name(f"{src.stem}_Split_{datetime_str}{src.suffix}"))
+
+
 def generate_xls(filepath: str, worksheet_data: dict) -> str:
     """生成XLS格式的拆分文件。
     
@@ -51,7 +58,7 @@ def generate_xls(filepath: str, worksheet_data: dict) -> str:
         str: 新生成的文件路径
     """
     datetime_str = datetime.datetime.now().strftime('%Y-%m-%d_%H%M%S')
-    new_filepath = filepath.replace('.xls', '_Split_{}.xls'.format(datetime_str))
+    new_filepath = _build_split_output_path(filepath, datetime_str)
     new_workbook = xlwt.Workbook(encoding='utf-8')
     used_names = set()
     for worksheet_name, row_data_list in worksheet_data.items():
@@ -85,6 +92,8 @@ def process_xls(filepath: str, column: int, worksheet_name: str = None) -> str:
         worksheet = workbook.sheet_by_index(0)
     rows = worksheet.nrows
     cols = worksheet.ncols
+    if column < 1 or column > cols:
+        return "列号 {} 超出范围，有效范围为 1 到 {}".format(column, cols)
     split_data_dict = {}
     for r in tqdm(range(rows)):
         row_data = [worksheet.cell(r, c).value if worksheet.cell(r, c).value != '' else ' ' for c in range(cols)]
@@ -107,7 +116,7 @@ def generate_xlsx(filepath: str, worksheet_data: dict) -> str:
         str: 新生成的文件路径
     """
     datetime_str = datetime.datetime.now().strftime('%Y-%m-%d_%H%M%S')
-    new_filepath = filepath.replace('.xlsx', '_Split_{}.xlsx'.format(datetime_str))
+    new_filepath = _build_split_output_path(filepath, datetime_str)
     new_workbook = openpyxl.Workbook()
     # openpyxl 新建工作簿时会自带一个空白 sheet，这里直接复用给第一个分组，
     # 避免拆分结果里多出一个没有内容的 Sheet
@@ -144,8 +153,8 @@ def process_xlsx(filepath: str, column: int, worksheet_name: str = None) -> str:
                 worksheet = workbook[worksheet_name]
             else:
                 worksheet = workbook.active
-            if worksheet.max_column < column:
-                return "最大列数是{}，取不到第{}列".format(worksheet.max_column, column)
+            if column < 1 or worksheet.max_column < column:
+                return "最大列数是{}，取不到第{}列（列号从1开始）".format(worksheet.max_column, column)
 
             split_data_dict = {}
             for row in worksheet.rows:
