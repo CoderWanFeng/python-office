@@ -53,7 +53,8 @@ def first_run_on(system, home):
     """模拟指定系统 + 全新 HOME（无 first_run_mark）。"""
     with mock.patch.object(platform, "system", return_value=system), \
             mock.patch.object(platform, "release", return_value="test-kernel"), \
-            mock.patch.object(Path, "home", return_value=Path(home)):
+            mock.patch.object(Path, "home", return_value=Path(home)), \
+            mock.patch.dict(os.environ, COLUMNS="80"):
         yield
 
 
@@ -83,7 +84,7 @@ def test_banner_survives_rich_render_failure(tmp_path):
     pytest.importorskip("rich")
     with ExitStack() as stack:
         stack.enter_context(first_run_on("Linux", tmp_path))
-        stack.enter_context(mock.patch("rich.console.Console",
+        stack.enter_context(mock.patch("rich.console.Console.__init__",
                                        side_effect=RuntimeError("broken terminal")))
         checker = compatibility.CrossPlatformCompatibility()
         out, err = _capture_warning(checker)  # 不得抛出：提示不能拖垮 import office
@@ -122,7 +123,8 @@ def test_banner_never_shown_on_windows(tmp_path):
     assert out == "" and err == ""
 
 
-def test_po_json_stdout_is_single_json_line_on_linux_first_run(tmp_path):
+@pytest.mark.parametrize("stderr", ["normal", "broken", "closed_pipe"])
+def test_po_json_stdout_is_single_json_line_on_linux_first_run(tmp_path, stderr):
     """端到端：Linux 首次运行 `po --json finance t0`，stdout 只能有一行 JSON。
 
     finance.t0 只依赖标准库，子进程无需 stub 任何 po* 依赖。
@@ -133,11 +135,23 @@ def test_po_json_stdout_is_single_json_line_on_linux_first_run(tmp_path):
         import pathlib, platform, sys
         platform.system = lambda: "Linux"
         pathlib.Path.home = staticmethod(lambda: pathlib.Path(sys.argv[1]))
+        if sys.argv[2] == "broken":
+            import io
+            class BrokenStream(io.StringIO):
+                def write(self, text):
+                    raise BrokenPipeError
+            sys.stderr = BrokenStream()
+        elif sys.argv[2] == "closed_pipe":
+            import os
+            reader, writer = os.pipe()
+            os.close(reader)
+            os.dup2(writer, sys.stderr.fileno())
+            os.close(writer)
         from office.cli.main import main
         sys.exit(main(["--json", "finance", "t0", "10", "11", "100"]))
         """
     )
-    result = subprocess.run([sys.executable, "-c", code, str(tmp_path)], cwd=repo_root,
+    result = subprocess.run([sys.executable, "-c", code, str(tmp_path), stderr], cwd=repo_root,
                             env={**os.environ, "PYTHONIOENCODING": "utf-8"},
                             capture_output=True, text=True, encoding="utf-8")
     assert result.returncode == 0, result.stderr

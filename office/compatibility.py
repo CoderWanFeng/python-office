@@ -79,7 +79,20 @@ class CrossPlatformCompatibility:
         """显示兼容性警告信息（始终写到 stderr，避免污染 stdout / --json 输出）。"""
         if self.is_windows or not self.is_first_run or sys.stderr is None:
             return
-        
+
+        try:
+            stream = sys.stderr
+            if stream is sys.__stderr__ and not stream.isatty():
+                # 独立缓冲，避免断管后 Python 在退出时再次刷新 stderr。
+                with open(stream.fileno(), "w", encoding=stream.encoding,
+                          errors=stream.errors, closefd=False) as output:
+                    self._write_warning(output)
+            else:
+                self._write_warning(stream)
+        except (OSError, ValueError):
+            pass
+
+    def _write_warning(self, stream):
         compat_info = self.get_compatibility_info()
         
         # 使用rich库进行彩色输出（如果可用）
@@ -90,7 +103,12 @@ class CrossPlatformCompatibility:
             from rich.text import Text
             from rich import print as rprint
             
-            console = Console(stderr=True)
+            class WarningConsole(Console):
+                def on_broken_pipe(self):
+                    # 只停掉横幅，避免 Rich 重定向 stdout 并退出调用程序。
+                    self.quiet = True
+
+            console = WarningConsole(stderr=True, file=stream)
             
             # 标题
             title = Text("⚠️ Python-Office 跨平台兼容性提示", style="bold red")
@@ -145,20 +163,18 @@ class CrossPlatformCompatibility:
             ))
             
         except Exception:
-            # Rich 缺失或渲染失败时回退到纯文本。stderr 不可写时跳过提示。
-            try:
-                self._display_plain_warning(compat_info)
-            except (OSError, ValueError):
-                pass
+            # Rich 缺失或渲染失败时回退到纯文本。
+            self._display_plain_warning(compat_info, stream)
     
-    def _display_plain_warning(self, compat_info: Dict[str, List[str]]):
+    def _display_plain_warning(self, compat_info: Dict[str, List[str]], stream):
         """使用普通文本显示警告。
         
         Args:
             compat_info (Dict[str, List[str]]): 兼容性信息字典
+            stream: 用于显示提示的错误输出流
         """
         def p(*args):
-            print(*args, file=sys.stderr)
+            print(*args, file=stream)
 
         p("=" * 80)
         p("⚠️  Python-Office 跨平台兼容性提示")
