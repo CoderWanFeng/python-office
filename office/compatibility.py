@@ -77,11 +77,8 @@ class CrossPlatformCompatibility:
     
     def display_warning(self):
         """显示兼容性警告信息（始终写到 stderr，避免污染 stdout / --json 输出）。"""
-        if self.is_windows:
-            return  # Windows系统不需要警告
-        
-        if not self.is_first_run:
-            return  # 非首次运行不需要重复显示
+        if self.is_windows or not self.is_first_run or sys.stderr is None:
+            return
         
         compat_info = self.get_compatibility_info()
         
@@ -147,12 +144,12 @@ class CrossPlatformCompatibility:
                 style="blue"
             ))
             
-        except ImportError:
-            # 如果rich不可用，使用普通输出
-            self._display_plain_warning(compat_info)
         except Exception:
-            # rich 可用但渲染失败（终端异常等）：提示只是锦上添花，不能拖垮 import office
-            self._display_plain_warning(compat_info)
+            # Rich 缺失或渲染失败时回退到纯文本。stderr 不可写时跳过提示。
+            try:
+                self._display_plain_warning(compat_info)
+            except (OSError, ValueError):
+                pass
     
     def _display_plain_warning(self, compat_info: Dict[str, List[str]]):
         """使用普通文本显示警告。

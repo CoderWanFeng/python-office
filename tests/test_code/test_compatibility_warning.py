@@ -21,7 +21,6 @@ import os
 import platform
 import subprocess
 import sys
-import tempfile
 import textwrap
 from contextlib import ExitStack, contextmanager, redirect_stderr, redirect_stdout
 from pathlib import Path
@@ -93,6 +92,15 @@ def test_banner_survives_rich_render_failure(tmp_path):
     assert TITLE in err  # 已退回纯文本输出
 
 
+@pytest.mark.parametrize("error", [None, BrokenPipeError, ValueError])
+def test_banner_skips_unusable_stderr(tmp_path, error):
+    stderr = mock.Mock(write=mock.Mock(side_effect=error)) if error else None
+    with first_run_on("Linux", tmp_path), rich_unavailable(), redirect_stderr(stderr):
+        with redirect_stdout(io.StringIO()) as out:
+            compatibility.check_compatibility()
+    assert out.getvalue() == ""
+
+
 def test_banner_shown_only_once(tmp_path):
     with first_run_on("Linux", tmp_path):
         first = compatibility.CrossPlatformCompatibility()
@@ -120,7 +128,6 @@ def test_po_json_stdout_is_single_json_line_on_linux_first_run(tmp_path):
     finance.t0 只依赖标准库，子进程无需 stub 任何 po* 依赖。
     """
     repo_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    home = tempfile.mkdtemp()
     code = textwrap.dedent(
         """
         import pathlib, platform, sys
@@ -130,7 +137,8 @@ def test_po_json_stdout_is_single_json_line_on_linux_first_run(tmp_path):
         sys.exit(main(["--json", "finance", "t0", "10", "11", "100"]))
         """
     )
-    result = subprocess.run([sys.executable, "-c", code, home], cwd=repo_root,
+    result = subprocess.run([sys.executable, "-c", code, str(tmp_path)], cwd=repo_root,
+                            env={**os.environ, "PYTHONIOENCODING": "utf-8"},
                             capture_output=True, text=True, encoding="utf-8")
     assert result.returncode == 0, result.stderr
     assert len(result.stdout.splitlines()) == 1, "stdout 被污染：%r" % result.stdout[:120]
