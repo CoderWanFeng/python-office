@@ -101,8 +101,10 @@ def pdf_add_watermark(pdf_file_in: str, pdf_file_mark: str, pdf_file_out: str) -
             PDF_Passwd = input("请输入PDF密码：")
             # 尝试用空密码解密
             try:
-                pdf_input.decrypt(PDF_Passwd)
+                decrypted = pdf_input.decrypt(PDF_Passwd)
             except Exception:
+                decrypted = 0
+            if not decrypted:
                 print(f"尝试用密码{PDF_Passwd}解密失败.")
                 return False
         pageNum = len(pdf_input.pages)
