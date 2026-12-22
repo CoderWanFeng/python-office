@@ -312,3 +312,38 @@ def test_emit_result_json_mode_always_one_line(capsys):
 def test_emit_error_returns_nonzero(capsys):
     assert output.emit_error("bad thing", as_json=False) == 1
     assert "po: error: bad thing" in capsys.readouterr().err
+
+
+def test_parse_json_flag_before_subcommand():
+    args = build_parser().parse_args(
+        ["--json", "pdf", "merge2pdf", "a.pdf", "b.pdf"])
+    assert args.json is True
+    assert args.input_file_list == ["a.pdf", "b.pdf"]
+
+
+def test_parse_json_flag_after_subcommand():
+    args = build_parser().parse_args(
+        ["pdf", "merge2pdf", "a.pdf", "b.pdf", "--json"])
+    assert args.json is True
+    assert args.input_file_list == ["a.pdf", "b.pdf"]
+
+
+def test_parse_json_flag_between_subcommand_and_args():
+    args = build_parser().parse_args(
+        ["pdf", "merge2pdf", "--json", "a.pdf", "b.pdf"])
+    assert args.json is True
+    assert args.input_file_list == ["a.pdf", "b.pdf"]
+
+
+def test_parse_json_flag_defaults_to_false():
+    args = build_parser().parse_args(
+        ["pdf", "merge2pdf", "a.pdf", "b.pdf"])
+    assert args.json is False
+
+
+def test_dispatch_json_flag_at_end(capsys):
+    _configure_wftools(url2ip=lambda url: "93.184.216.34")
+    code = main(["tools", "url2ip", "example.com", "--json"])
+    assert code == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload == {"ok": True, "result": "93.184.216.34"}
