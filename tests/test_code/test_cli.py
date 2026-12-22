@@ -289,7 +289,7 @@ def test_jsonable_handles_common_types():
 
     value = output._jsonable({"path": Path("/tmp/a"), "items": (1, "x"),
                               "flag": True, "none": None, "obj": object()})
-    assert value["path"] == "/tmp/a"
+    assert value["path"] == str(Path("/tmp/a"))  # Windows 下是反斜杠分隔
     assert value["items"] == [1, "x"]
     assert value["flag"] is True and value["none"] is None
     assert isinstance(value["obj"], str)

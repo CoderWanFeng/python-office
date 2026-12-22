@@ -21,3 +21,9 @@ tests/test_files/
 *.dmg
 
 .workbuddy
+
+# Python tooling caches
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/

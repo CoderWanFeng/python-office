@@ -93,8 +93,8 @@ def img2Cartoon(path, client_api='', client_secret=''):
     
     Args:
         path (str): image file path / 图片文件的路径
-        client_api (str, optional): client API key / 客户端的API密钥。Default / 默认值: 'OVALewIvPyLmiNITnceIhrYf'
-        client_secret (str, optional): client secret key / 客户端的密钥秘密。Default / 默认值: 'rpBQH8WuXP4ldRQo5tbDkv3t0VgzwvCN'
+        client_api (str, optional): client API key / 客户端的API密钥。Default / 默认值: ''，需自行到百度云申请 / apply on Baidu Cloud
+        client_secret (str, optional): client secret key / 客户端的密钥秘密。Default / 默认值: ''，需自行到百度云申请 / apply on Baidu Cloud
     
     Returns:
         None

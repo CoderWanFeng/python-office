@@ -15,9 +15,10 @@ class CrossPlatformCompatibility:
     """跨平台兼容性检查器。"""
     
     def __init__(self):
-        self.is_windows = platform.system() == 'Windows'
-        self.is_macos = platform.system() == 'Darwin'
-        self.is_linux = platform.system() == 'Linux'
+        system = platform.system()
+        self.is_windows = system == 'Windows'
+        self.is_macos = system == 'Darwin'
+        self.is_linux = system == 'Linux'
         self.mark_file = Path.home() / '.python-office' / 'first_run_mark'
         self.is_first_run = self._check_first_run()
     
@@ -76,7 +77,7 @@ class CrossPlatformCompatibility:
         }
     
     def display_warning(self):
-        """显示兼容性警告信息。"""
+        """显示兼容性警告信息（始终写到 stderr，避免污染 stdout / --json 输出）。"""
         if self.is_windows:
             return  # Windows系统不需要警告
         
@@ -93,7 +94,7 @@ class CrossPlatformCompatibility:
             from rich.text import Text
             from rich import print as rprint
             
-            console = Console()
+            console = Console(stderr=True)
             
             # 标题
             title = Text("⚠️ Python-Office 跨平台兼容性提示", style="bold red")
@@ -150,6 +151,9 @@ class CrossPlatformCompatibility:
         except ImportError:
             # 如果rich不可用，使用普通输出
             self._display_plain_warning(compat_info)
+        except Exception:
+            # rich 可用但渲染失败（终端异常等）：提示只是锦上添花，不能拖垮 import office
+            self._display_plain_warning(compat_info)
     
     def _display_plain_warning(self, compat_info: Dict[str, List[str]]):
         """使用普通文本显示警告。
@@ -157,34 +161,37 @@ class CrossPlatformCompatibility:
         Args:
             compat_info (Dict[str, List[str]]): 兼容性信息字典
         """
-        print("=" * 80)
-        print("⚠️  Python-Office 跨平台兼容性提示")
-        print("=" * 80)
-        print(f"\n📋 检测到您正在使用: {platform.system()} {platform.release()}")
-        print("💡 这是您首次在此系统上运行python-office库\n")
+        def p(*args):
+            print(*args, file=sys.stderr)
+
+        p("=" * 80)
+        p("⚠️  Python-Office 跨平台兼容性提示")
+        p("=" * 80)
+        p(f"\n📋 检测到您正在使用: {platform.system()} {platform.release()}")
+        p("💡 这是您首次在此系统上运行python-office库\n")
         
-        print("📊 功能兼容性概览:")
-        print("-" * 40)
+        p("📊 功能兼容性概览:")
+        p("-" * 40)
         
-        print("\n✅ 完全支持的功能:")
+        p("\n✅ 完全支持的功能:")
         for func in compat_info["fully_supported"]:
-            print(f"   • {func}")
+            p(f"   • {func}")
         
-        print("\n❌ 仅Windows支持的功能:")
+        p("\n❌ 仅Windows支持的功能:")
         for func in compat_info["windows_only"]:
-            print(f"   • {func}")
+            p(f"   • {func}")
         
-        print("\n🛠️ 替代解决方案:")
-        print("-" * 40)
+        p("\n🛠️ 替代解决方案:")
+        p("-" * 40)
         for workaround in compat_info["workarounds"]:
-            print(f"   • {workaround}")
+            p(f"   • {workaround}")
         
-        print("\n🔗 相关资源链接:")
-        print("-" * 40)
-        print("   • 官方文档: https://www.python-office.com")
-        print("   • 问题反馈: https://github.com/CoderWanFeng/python-office/issues")
-        print("   • 交流群: https://www.python4office.cn/wechat-group")
-        print("\n" + "=" * 80)
+        p("\n🔗 相关资源链接:")
+        p("-" * 40)
+        p("   • 官方文档: https://www.python-office.com")
+        p("   • 问题反馈: https://github.com/CoderWanFeng/python-office/issues")
+        p("   • 交流群: https://www.python4office.cn/wechat-group")
+        p("\n" + "=" * 80)
     
     def check_module_compatibility(self, module_name: str) -> bool:
         """检查特定模块的兼容性。
