@@ -3,12 +3,15 @@ import re
 
 #天气爬虫
 def weather_spider(url,headers):
-    response = requests.get(url,headers)
+    response = requests.get(url, headers=headers)
     content = response.content.decode('utf-8')
     pat_weather = re.compile('<input type="hidden" id="hidden_title" value="(.*?)" />')
     pat_up_time = re.compile('<input type="hidden" id="fc_24h_internal_update_time" value="(.*?)"/>')
     weather = pat_weather.findall(content)
     up_time = pat_up_time.findall(content)
+    if not weather or not up_time:
+        print('未解析到天气信息，请检查页面结构或网络。')
+        return None
     print(weather[0])
     print('更新时间：',up_time[0])
     ask_ok = input('是否深入查看（Y/N）：')
