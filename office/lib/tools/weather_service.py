@@ -10,7 +10,7 @@ def weather_spider(url,headers):
     weather = pat_weather.findall(content)
     up_time = pat_up_time.findall(content)
     if not weather or not up_time:
-        print('未解析到天气信息，请检查页面结构或网络。')
+        print('未找到天气数据，请检查页面结构或网络。')
         return None
     print(weather[0])
     print('更新时间：',up_time[0])
