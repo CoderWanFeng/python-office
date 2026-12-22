@@ -21,3 +21,7 @@ tests/test_files/
 *.dmg
 
 .workbuddy
+
+# Python env & test cache
+.venv/
+.pytest_cache/
