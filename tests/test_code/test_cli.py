@@ -272,8 +272,8 @@ def test_dispatch_runtime_error_json_mode(capsys):
     code = main(["--json", "tools", "url2ip", "example.com"])
     assert code == 1
     captured = capsys.readouterr()
-    assert json.loads(captured.err) == {"ok": False, "error": "ValueError: boom"}
-    assert captured.out == ""
+    assert json.loads(captured.out) == {"ok": False, "error": "ValueError: boom"}
+    assert captured.err == ""
 
 
 # ---------------------------------------------------------------------------
@@ -333,3 +333,30 @@ def test_dispatch_decode_qrcode_prints_result_once(capsys):
         code = main(["image", "decode_qrcode", "qr.png"])
     assert code == 0
     assert capsys.readouterr().out == "decoded-text\n"
+
+
+def test_emit_error_text_mode_writes_only_stderr(capsys):
+    assert output.emit_error("bad thing", as_json=False) == 1
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "po: error: bad thing" in captured.err
+
+
+def test_emit_error_json_mode_writes_one_line_to_stdout(capsys):
+    assert output.emit_error("bad thing", as_json=True) == 1
+    captured = capsys.readouterr()
+    assert captured.err == ""
+    lines = captured.out.splitlines()
+    assert len(lines) == 1
+    assert json.loads(lines[0]) == {"ok": False, "error": "bad thing"}
+
+
+def test_emit_error_explicit_stream_is_respected(capsys):
+    import io
+
+    stream = io.StringIO()
+    assert output.emit_error("bad thing", as_json=True, stream=stream) == 1
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err == ""
+    assert json.loads(stream.getvalue()) == {"ok": False, "error": "bad thing"}

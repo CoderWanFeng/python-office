@@ -35,8 +35,8 @@ def emit_result(result, as_json=False, stream=None):
 
 
 def emit_error(message, as_json=False, stream=None):
-    """输出错误信息到 stderr，返回非零退出码供 main 使用。"""
-    stream = stream or sys.stderr
+    """输出错误信息，返回非零退出码供 main 使用。--json 模式下错误 JSON 写 stdout（与成功结果同一通道，供脚本/agent 统一解析）；文本模式写 stderr。显式传入 stream 时尊重该 stream。"""
+    stream = stream or (sys.stdout if as_json else sys.stderr)
     if as_json:
         print(json.dumps({"ok": False, "error": str(message)}, ensure_ascii=False),
               file=stream)
