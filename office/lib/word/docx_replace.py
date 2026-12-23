@@ -143,8 +143,14 @@ def _replace_in_container(container, rules):
         for old_text, new_text in rules.items():
             replaced += _replace_in_paragraph(paragraph, old_text, new_text)
     for table in container.tables:
+        seen_cells = set()
         for row in table.rows:
             for cell in row.cells:
+                # 合并单元格在 row.cells 中会重复出现并指向同一个底层 _tc 元素，
+                # 去重避免同一单元格被重复替换和重复计数。
+                if cell._tc in seen_cells:
+                    continue
+                seen_cells.add(cell._tc)
                 replaced += _replace_in_container(cell, rules)
     return replaced
 
@@ -162,15 +168,30 @@ def _replace_in_document(document, rules, include_headers=True, include_footers=
         int: 完成的替换次数。
     """
     replaced = _replace_in_container(document, rules)
+    seen_elements = set()
     for section in document.sections:
+        containers = []
         if include_headers:
-            replaced += _replace_in_container(section.header, rules)
-            replaced += _replace_in_container(section.first_page_header, rules)
-            replaced += _replace_in_container(section.even_page_header, rules)
+            containers.extend((
+                section.header,
+                section.first_page_header,
+                section.even_page_header,
+            ))
         if include_footers:
-            replaced += _replace_in_container(section.footer, rules)
-            replaced += _replace_in_container(section.first_page_footer, rules)
-            replaced += _replace_in_container(section.even_page_footer, rules)
+            containers.extend((
+                section.footer,
+                section.first_page_footer,
+                section.even_page_footer,
+            ))
+        for container in containers:
+            # 继承自上一节（或未定义）的页眉/页脚直接跳过，并按底层 XML 元素去重，
+            # 避免多节共用页眉/页脚时被重复替换和重复计数。
+            if container.is_linked_to_previous:
+                continue
+            if container._element in seen_elements:
+                continue
+            seen_elements.add(container._element)
+            replaced += _replace_in_container(container, rules)
     return replaced
 
 
