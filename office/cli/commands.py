@@ -767,4 +767,73 @@ MODULES = {
             },
         },
     },
+    "web": {
+        "module": "office.api.web",
+        "help": "Web: save a web page as an ebook",
+        "platforms": None,
+        "commands": {
+            "url2ebook": {
+                "help": "Save a web page as an ebook",
+                "params": [
+                    {"name": "url", "positional": True, "metavar": "URL",
+                     "help": "web page URL"},
+                    {"name": "tile", "positional": True, "metavar": "TITLE",
+                     "help": "ebook title"},
+                ],
+            },
+        },
+    },
+    "ocr": {
+        "module": "office.api.ocr",
+        "help": "OCR: recognize VAT invoices into an Excel file",
+        "platforms": None,
+        "commands": {
+            "VatInvoiceOCR2Excel": {
+                "help": "Recognize VAT invoice fields into an Excel file (Baidu OCR)",
+                "params": [
+                    {"name": "input_path", "positional": True, "metavar": "IMAGE",
+                     "help": "invoice image or folder"},
+                    {"name": "output_path", "default": "./",
+                     "help": "output directory"},
+                    {"name": "output_excel", "default": "VatInvoiceOCR2Excel.xlsx",
+                     "help": "output Excel file name"},
+                    {"name": "img_url", "help": "online invoice image URL"},
+                    {"name": "id", "help": "Baidu OCR API id"},
+                    {"name": "key", "help": "Baidu OCR API key"},
+                    {"name": "file_name", "type": "bool", "default": False,
+                     "help": "use the image file name as sheet name"},
+                    {"name": "trans", "type": "bool", "default": False,
+                     "help": "translate the recognition result"},
+                ],
+            },
+        },
+    },
+    # 微信模块只收录一次性的发送动作：chat_robot / chat_by_keywords /
+    # receive_message 是常驻循环，group_send 依赖手动确认的群发界面，
+    # send_message_by_time 会阻塞到预定时间，都按本文件头部的约定不予收录。
+    "wechat": {
+        "module": "office.api.wechat",
+        "help": "WeChat: send a message or a file (Windows only)",
+        "platforms": ["win32"],
+        "commands": {
+            "send_message": {
+                "help": "Send a message to a contact",
+                "params": [
+                    {"name": "who", "positional": True, "metavar": "NAME",
+                     "help": "contact name"},
+                    {"name": "message", "positional": True, "metavar": "TEXT",
+                     "help": "message content"},
+                ],
+            },
+            "send_file": {
+                "help": "Send a file to a contact",
+                "params": [
+                    {"name": "who", "positional": True, "metavar": "NAME",
+                     "help": "contact name"},
+                    {"name": "file", "positional": True, "metavar": "PATH",
+                     "help": "file to send"},
+                ],
+            },
+        },
+    },
 }

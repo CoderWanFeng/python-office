@@ -110,12 +110,14 @@ def test_registry_params_are_wellformed():
 def test_registry_covers_core_modules():
     # 第一波 7 个跨平台核心模块 + 第二波逐步加入的 Windows-only 模块
     # word、ppt 依赖 poword/poppt（仅 Windows）；video 依赖 povideo/moviepy（跨平台）
+    # web、ocr 跨平台；wechat 依赖 PyOfficeRobot（仅 Windows）
     assert set(commands.MODULES) == {
         "pdf", "excel", "tools", "image", "file", "markdown", "finance",
-        "word", "ppt", "video",
+        "word", "ppt", "video", "web", "ocr", "wechat",
     }
     total = sum(len(m["commands"]) for m in commands.MODULES.values())
-    assert total == 60  # 42 (first wave) + 5 (word) + 3 (ppt) + 10 (video)
+    assert total == 64  # 42 (first wave) + 5 (word) + 3 (ppt) + 10 (video)
+    # + 1 (web) + 1 (ocr) + 2 (wechat)
 
 
 def test_registry_core_modules_are_cross_platform():
@@ -148,6 +150,25 @@ def test_registry_video_is_cross_platform():
         "cut_video", "cut_audio", "crop_video",
         "concat_videos", "concat_audios", "add_audio_to_video",
     }
+
+
+def test_registry_web_and_ocr_are_cross_platform():
+    web = commands.MODULES["web"]
+    assert web["module"] == "office.api.web"
+    assert web["platforms"] is None
+    assert set(web["commands"]) == {"url2ebook"}
+
+    ocr = commands.MODULES["ocr"]
+    assert ocr["module"] == "office.api.ocr"
+    assert ocr["platforms"] is None
+    assert set(ocr["commands"]) == {"VatInvoiceOCR2Excel"}
+
+
+def test_registry_wechat_is_windows_only_and_skips_long_tasks():
+    wechat = commands.MODULES["wechat"]
+    assert wechat["platforms"] == ["win32"]
+    # 常驻循环 / 手动确认 / 阻塞到预定时间的命令不予收录
+    assert set(wechat["commands"]) == {"send_message", "send_file"}
 
 
 # ---------------------------------------------------------------------------
@@ -291,6 +312,40 @@ def test_parse_video_concat_and_audio2txt():
         "a.mp3", "id", "sid", "key")
 
 
+def test_parse_web_url2ebook():
+    args = build_parser().parse_args(["web", "url2ebook", "https://example.com", "示例"])
+    assert (args.url, args.tile) == ("https://example.com", "示例")
+    with pytest.raises(SystemExit):
+        build_parser().parse_args(["web", "url2ebook", "https://example.com"])
+
+
+def test_parse_ocr_defaults_and_options():
+    default = build_parser().parse_args(["ocr", "VatInvoiceOCR2Excel", "invoice.png"])
+    assert default.input_path == "invoice.png"
+    assert default.output_path == "./"
+    assert default.output_excel == "VatInvoiceOCR2Excel.xlsx"
+    assert (default.img_url, default.id, default.key) == (None, None, None)
+    assert (default.file_name, default.trans) == (False, False)
+
+    custom = build_parser().parse_args(
+        ["ocr", "VatInvoiceOCR2Excel", "invoices",
+         "--output-path", "./out", "--output-excel", "result.xlsx",
+         "--id", "api-id", "--key", "api-key",
+         "--file-name", "true", "--trans", "true"])
+    assert (custom.output_path, custom.output_excel) == ("./out", "result.xlsx")
+    assert (custom.id, custom.key) == ("api-id", "api-key")
+    assert (custom.file_name, custom.trans) == (True, True)
+
+
+def test_parse_wechat_commands():
+    args = build_parser().parse_args(["wechat", "send_message", "张三", "你好"])
+    assert (args.who, args.message) == ("张三", "你好")
+    args = build_parser().parse_args(["wechat", "send_file", "张三", "report.pdf"])
+    assert (args.who, args.file) == ("张三", "report.pdf")
+    with pytest.raises(SystemExit):
+        build_parser().parse_args(["wechat", "send_message", "张三"])
+
+
 # ---------------------------------------------------------------------------
 # 5. 分发：经 stub 依赖直达 office.api → po* 层
 # ---------------------------------------------------------------------------
@@ -379,6 +434,61 @@ def test_dispatch_cut_video_delegates_to_moviepy(tmp_path, capsys):
     clip.subclipped.assert_called_once_with(10.0, 20.0)
     clip.close.assert_called_once()
     assert capsys.readouterr().out == ""
+
+
+def test_dispatch_url2ebook_delegates_to_pospider(capsys):
+    calls = []
+
+    def fake_url2ebook(url, tile):
+        calls.append((url, tile))
+
+    with mock.patch("office.api.web.url2ebook", new=fake_url2ebook):
+        code = main(["web", "url2ebook", "https://example.com", "示例"])
+    assert code == 0
+    assert calls == [("https://example.com", "示例")]
+    assert capsys.readouterr().out == ""
+
+
+def test_dispatch_vat_invoice_ocr_delegates_to_poocr(capsys):
+    calls = []
+
+    def fake_recognize(input_path, output_path="./",
+                       output_excel="VatInvoiceOCR2Excel.xlsx",
+                       img_url=None, id=None, key=None,
+                       file_name=False, trans=False):
+        calls.append(dict(input_path=input_path, output_path=output_path,
+                          output_excel=output_excel, img_url=img_url, id=id,
+                          key=key, file_name=file_name, trans=trans))
+
+    with mock.patch("office.api.ocr.VatInvoiceOCR2Excel", new=fake_recognize):
+        code = main(["ocr", "VatInvoiceOCR2Excel", "invoice.png",
+                     "--output-excel", "result.xlsx", "--file-name", "true"])
+    assert code == 0
+    assert calls == [dict(input_path="invoice.png", output_path="./",
+                          output_excel="result.xlsx", img_url=None, id=None,
+                          key=None, file_name=True, trans=False)]
+    assert capsys.readouterr().out == ""
+
+
+def test_dispatch_wechat_send_message_delegates(monkeypatch, capsys):
+    calls = []
+
+    def fake_send_message(who, message):
+        calls.append((who, message))
+
+    monkeypatch.setattr(sys, "platform", "win32")
+    with mock.patch("office.api.wechat.send_message", new=fake_send_message):
+        code = main(["wechat", "send_message", "张三", "你好"])
+    assert code == 0
+    assert calls == [("张三", "你好")]
+    assert capsys.readouterr().out == ""
+
+
+def test_dispatch_wechat_platform_guard(monkeypatch, capsys):
+    monkeypatch.setattr(sys, "platform", "linux")
+    code = main(["wechat", "send_message", "张三", "你好"])
+    assert code == 1
+    assert "only available on: win32" in capsys.readouterr().err
 
 
 def test_dispatch_runtime_error_text_mode(capsys):
