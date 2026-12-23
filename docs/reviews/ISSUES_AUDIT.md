@@ -1,5 +1,18 @@
 # python-office 代码审计报告
 
+> **状态：2026-08-04 快照，已在 2026-12-23 复核对账。本文档是历史记录，不是当前待办清单。**
+>
+> 26 条问题中绝大多数已修复（`tqdm` 导入、`get_sheet_by_name`、`PdfFileWriter` 导入、`exit(0)`、
+> weather 下标越界、`instruction_url` KeyError、import 期写入保护、`web` 模块遗漏、
+> `test_tools/__init__.py`、统一异常体系 `office/exceptions.py`、CLI 入口等均已落地）。
+>
+> **仍开放**（截至 2026-12-23，复核时逐项确认）：
+> - 缺口 4：`office/py.typed` 不存在，PEP 561 类型标记未做；
+> - 第 25 条：CWD 约定只修了一半，`tests/test_code/conftest.py` 已加，仓库根仍无 `conftest.py` / `pytest.ini`；
+> - 第 22 条：`office/api/finance.py` 的 `t0()` 返回 `Decimal` 而类型标注为 `float`，需人工确认是否仍要改。
+>
+> 引用本文档排期前，请先按上述结论过滤，避免重复排查已完成项。
+
 审计方式：多 agent 并行工作流（survey → 4 路并行查找 → 对抗式验证 → 用户视角缺口分析，共 42 个 agent），
 对 `office/lib/**`、`office/api/**`、`office/compatibility.py`、`setup.cfg`、`tests/**` 做了逐行验证。
 所有条目均已通过独立的"对抗式验证"agent 复核（默认不信任发现者，要求验证者亲自读代码定位到具体行才能确认），
