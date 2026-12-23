@@ -85,7 +85,7 @@ MODULES = {
                      "help": "input PDF file"},
                     {"name": "page_nums", "required": True, "nargs": "+", "type": int,
                      "metavar": "PAGE",
-                     "help": "page numbers to delete (0-based)"},
+                     "help": "page numbers to delete (1-based)"},
                     {"name": "output_file", "help": "output PDF file"},
                 ],
             },
