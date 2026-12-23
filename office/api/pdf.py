@@ -45,6 +45,15 @@ from pathlib import Path
 import popdf
 
 
+def _default_output_file(input_file, suffix):
+    """Derive an output file next to the input, e.g. ``a.pdf`` -> ``a_del.pdf``.
+
+    在输入文件同目录下派生默认输出文件名。
+    """
+    path = Path(input_file)
+    return str(path.with_name(f'{path.stem}{suffix}'))
+
+
 def pdf2docx(input_file=None, output_file=None, input_path=None, output_path=None, file_path=None):
     """Convert PDF to Word document.
 
@@ -192,13 +201,16 @@ def encrypt4pdf(password, input_file=None, output_file=None, input_path=None, ou
     Args:
         password (str): encryption password for the PDF file / PDF文件的加密密码
         input_file (str, optional): input PDF file name (with path) / 输入的PDF文件名（包含路径）
-        output_file (str, optional): output encrypted PDF file name (with path) / 输出的加密PDF文件名（包含路径）
+        output_file (str, optional): output encrypted PDF file name (with path) / 输出的加密PDF文件名（包含路径）。Default / 默认: `<input>_encrypted.pdf` next to the input file / 输入文件同目录的 `<input>_encrypted.pdf`
         input_path (str, optional): full path to input file / 输入文件的完整路径
         output_path (str, optional): full path for output file / 输出文件的完整路径
 
     Returns:
         None
     """
+    if output_file is None and input_file is not None:
+        # popdf 的单文件模式要求 output_file，缺省时写到输入文件旁，避免静默无输出
+        output_file = _default_output_file(input_file, '_encrypted.pdf')
 
     popdf.encrypt4pdf(password=password, input_file=input_file, output_file=output_file, input_path=input_path,
                       output_path=output_path)
@@ -214,13 +226,16 @@ def decrypt4pdf(password, input_file=None, output_file=None, input_path=None, ou
     Args:
         password (str): decryption password for the PDF file / PDF文件的解密密码
         input_file (str, optional): input PDF file name (with path) / 输入的PDF文件名（包含路径）
-        output_file (str, optional): output decrypted PDF file name (with path) / 输出的解密PDF文件名（包含路径）
+        output_file (str, optional): output decrypted PDF file name (with path) / 输出的解密PDF文件名（包含路径）。Default / 默认: `<input>_decrypted.pdf` next to the input file / 输入文件同目录的 `<input>_decrypted.pdf`
         input_path (str, optional): full path to input file / 输入文件的完整路径
         output_path (str, optional): full path for output file / 输出文件的完整路径
 
     Returns:
         None
     """
+    if output_file is None and input_file is not None:
+        output_file = _default_output_file(input_file, '_decrypted.pdf')
+
     popdf.decrypt4pdf(password=password, input_file=input_file, output_file=output_file, input_path=input_path,
                       output_path=output_path)
 
@@ -307,12 +322,15 @@ def del4pdf(input_file=None, output_file=None, page_nums=None):
 
     Args:
         input_file (str, optional): path to the PDF file / PDF文件路径
-        output_file (str, optional): output PDF file path / 输出PDF文件路径
-        page_nums (list, optional): list of page numbers to delete / 要删除的页码列表
+        output_file (str, optional): output PDF file path / 输出PDF文件路径。Default / 默认: `<input>_del.pdf` next to the input file / 输入文件同目录的 `<input>_del.pdf`
+        page_nums (list, optional): page numbers to delete, 1-based / 要删除的页码列表（从 1 开始）
 
     Returns:
         None
     """
+    if output_file is None and input_file is not None:
+        output_file = _default_output_file(input_file, '_del.pdf')
+
     popdf.del4pdf(page_nums=page_nums, input_file=input_file,
                   output_file=output_file)
 
