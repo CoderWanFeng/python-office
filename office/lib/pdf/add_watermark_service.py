@@ -11,6 +11,8 @@
 
 import os
 
+from office.exceptions import MissingDependencyError
+
 # 系统中文字体的候选路径（按平台顺序尝试）
 _FONT_CANDIDATES = (
     'C:/Windows/Fonts/simfang.ttf',                    # Windows
@@ -28,7 +30,7 @@ def _load_deps():
         from PyPDF2 import PdfReader, PdfWriter
         from tqdm import tqdm
     except ImportError as exc:
-        raise ModuleNotFoundError(
+        raise MissingDependencyError(
             "PDF 水印功能依赖 reportlab、PyPDF2 和 tqdm，请先安装："
             "pip install reportlab PyPDF2 tqdm"
         ) from exc

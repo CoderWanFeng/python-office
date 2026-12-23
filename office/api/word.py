@@ -16,6 +16,8 @@ Project:
 """
 from pathlib import Path
 
+from office.exceptions import MissingDependencyError
+
 
 def _load_poword():
     try:
@@ -23,7 +25,7 @@ def _load_poword():
     except ModuleNotFoundError as exc:
         if exc.name != "poword":
             raise
-        raise ModuleNotFoundError(
+        raise MissingDependencyError(
             "Word处理功能依赖 poword，该功能仅支持安装了 Microsoft Word "
             "和 poword 的 Windows 环境。"
         ) from exc

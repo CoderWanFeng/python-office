@@ -8,13 +8,15 @@ OpenCV 的 ``QRCodeDetector`` 自行实现。OpenCV 由 ``poimage`` 的依赖
 
 from PIL import Image
 
+from office.exceptions import MissingDependencyError
+
 
 def _load_cv2():
     """按需加载 cv2，缺失时给出可操作的报错。"""
     try:
         import cv2
     except ImportError as exc:
-        raise ModuleNotFoundError(
+        raise MissingDependencyError(
             "二维码解析依赖 opencv-python，请先安装：pip install opencv-python"
         ) from exc
     return cv2

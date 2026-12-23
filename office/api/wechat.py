@@ -15,6 +15,8 @@ Project:
     https://www.python-office.com
 """
 
+from office.exceptions import MissingDependencyError
+
 
 def _load_py_office_robot():
     try:
@@ -22,7 +24,7 @@ def _load_py_office_robot():
     except ModuleNotFoundError as exc:
         if exc.name != "PyOfficeRobot":
             raise
-        raise ModuleNotFoundError(
+        raise MissingDependencyError(
             "微信自动化功能依赖 PyOfficeRobot，该功能仅支持安装了桌面微信 "
             "和 PyOfficeRobot 的 Windows 环境。"
         ) from exc

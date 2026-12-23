@@ -1,5 +1,7 @@
 # -*- coding:utf-8 -*-
 
+from office.exceptions import MissingDependencyError
+
 
 def _load_pospider():
     try:
@@ -7,7 +9,7 @@ def _load_pospider():
     except ModuleNotFoundError as exc:
         if exc.name != "pospider":
             raise
-        raise ModuleNotFoundError(
+        raise MissingDependencyError(
             "网页转电子书功能依赖 pospider，请先安装 pospider。"
         ) from exc
     try:

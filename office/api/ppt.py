@@ -15,13 +15,16 @@ Project:
     https://www.python-office.com
 """
 
+from office.exceptions import MissingDependencyError
+
+
 def _load_poppt():
     try:
         import poppt
     except ModuleNotFoundError as exc:
         if exc.name != "poppt":
             raise
-        raise ModuleNotFoundError(
+        raise MissingDependencyError(
             "PPT处理功能依赖 poppt，该功能仅支持安装了 Microsoft PowerPoint "
             "和 poppt 的 Windows 环境。"
         ) from exc

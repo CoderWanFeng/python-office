@@ -38,6 +38,9 @@ def set_opacity(im: Image.Image, opacity: float) -> Image.Image:
         Image.Image: 设置透明度后的图片对象
     """
     assert 0 <= opacity <= 1
+    if im.mode != 'RGBA':
+        # 没有 alpha 通道时 split()[3] 会 IndexError，这里统一转成 RGBA 再处理
+        im = im.convert('RGBA')
     alpha = im.split()[3]
     alpha = ImageEnhance.Brightness(alpha).enhance(opacity)
     im.putalpha(alpha)
@@ -111,7 +114,7 @@ def im_add_mark(im: Image.Image, text: str, color: str = "#8B8B1B", size: int = 
     return im
 
 
-def add_mark2file(imageFile: str, text: str, out: str = "output", color: str = "#8B8B1B", size: int = 30, opacity: float = 0.15, space: int = 75, angle: int = 30) -> None:
+def add_mark2file(imageFile: str, text: str, out: str = "output", color: str = "#8B8B1B", size: int = 30, opacity: float = 0.15, space: int = 75, angle: int = 30) -> bool:
     """添加水印，然后保存图片。
     
     Args:
@@ -123,6 +126,9 @@ def add_mark2file(imageFile: str, text: str, out: str = "output", color: str = "
         opacity (float, optional): 透明度，默认为0.15
         space (int, optional): 水印间距，默认为75
         angle (int, optional): 旋转角度，默认为30
+
+    Returns:
+        bool: 保存成功返回 True，失败返回 False
     """
     name = os.path.basename(imageFile)
     new_name = os.path.join(out, name)
@@ -135,5 +141,7 @@ def add_mark2file(imageFile: str, text: str, out: str = "output", color: str = "
             image = image.convert('RGB')
         image.save(new_name)
         print(new_name, "保存成功。")
+        return True
     except Exception as e:
         print(new_name, "保存失败。错误信息：", e)
+        return False

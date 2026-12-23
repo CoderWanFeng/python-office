@@ -17,7 +17,7 @@ class TestPDF(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.INPUT_PDF = './tests/test_files/pdf/程序员晚枫.pdf'
+        cls.INPUT_PDF = '../test_files/pdf/程序员晚枫.pdf'
 
     def test_add_watermark(self):
         stub_stdin(self, f'{self.INPUT_PDF}\npython-office\n')  # 依次输入
@@ -27,12 +27,12 @@ class TestPDF(unittest.TestCase):
         add_watermark_by_parameters(
             input_file=self.INPUT_PDF,
             mark_str='python-office',
-            output_file='./tests/test_files/pdf/test_add_watermark_by_parameters/参数-水印-测试.pdf')
+            output_file='../test_files/pdf/test_add_watermark_by_parameters/参数-水印-测试.pdf')
 
     def test_pdf2imgs(self):
         pdf2imgs(
             input_file=self.INPUT_PDF,
-            output_file='./tests/test_files/pdf/test_pdf2imgs')
+            output_file='../test_files/pdf/test_pdf2imgs')
 
     # def test_file2pdf(self):
     #     file2pdf(
@@ -43,19 +43,19 @@ class TestPDF(unittest.TestCase):
     def test_pdf2docx(self):
         pdf2docx(
             input_file=self.INPUT_PDF,
-            output_file=r'./tests/test_files/pdf/test_pdf2docx/out.docx'
+            output_file=r'../test_files/pdf/test_pdf2docx/out.docx'
         )
 
     def test_pdf2docx_path(self):
         pdf2docx(
-            input_path=r'./tests/test_files/pdf/',
-            output_path=r'./tests/test_files/pdf/test_pdf2docx_path/'
+            input_path=r'../test_files/pdf/',
+            output_path=r'../test_files/pdf/test_pdf2docx_path/'
         )
 
     def test_merge2pdf(self):
         merge2pdf(
             input_file_list=[self.INPUT_PDF, self.INPUT_PDF],
-            output_file=r'./tests/test_files/pdf/test_merge2pdf/merge2pdf.pdf'
+            output_file=r'../test_files/pdf/test_merge2pdf/merge2pdf.pdf'
         )
 
     def test_single_encrypt4pdf(self):
@@ -67,7 +67,7 @@ class TestPDF(unittest.TestCase):
         """
         encrypt4pdf(
             input_file=self.INPUT_PDF,
-            output_file=r'./tests/test_files/pdf/test_single_encrypt4pdf/encrypted.pdf',
+            output_file=r'../test_files/pdf/test_single_encrypt4pdf/encrypted.pdf',
             password='123456'
         )
 
@@ -79,33 +79,33 @@ class TestPDF(unittest.TestCase):
         将指定输入目录下的所有PDF文件加密后保存到指定输出目录
         """
         encrypt4pdf(
-            input_path=r'./tests/test_files/pdf/',
-            output_path=r'./tests/test_files/pdf/test_batch_encrypt4pdf/',
+            input_path=r'../test_files/pdf/',
+            output_path=r'../test_files/pdf/test_batch_encrypt4pdf/',
             password='123456'
         )
 
     def test_single_decrypt4pdf(self):
         decrypt4pdf(
-            input_file=r'./tests/test_files/pdf/test_single_encrypt4pdf/encrypted.pdf',
-            output_file=r'./tests/test_files/pdf/test_single_decrypt4pdf/decrypted.pdf',
+            input_file=r'../test_files/pdf/test_single_encrypt4pdf/encrypted.pdf',
+            output_file=r'../test_files/pdf/test_single_decrypt4pdf/decrypted.pdf',
             password='123456')
 
     def test_batch_decrypt4pdf(self):
         decrypt4pdf(
-            input_path=r'./tests/test_files/pdf/test_batch_encrypt4pdf/',
-            output_path=r'./tests/test_files/pdf/test_batch_decrypt4pdf/',
+            input_path=r'../test_files/pdf/test_batch_encrypt4pdf/',
+            output_path=r'../test_files/pdf/test_batch_decrypt4pdf/',
             password='123456'
         )
 
     def test_pdf2imgs_alt(self):
         pdf2imgs(
             input_file=self.INPUT_PDF,
-            output_file=r'./tests/test_files/pdf/test_pdf2imgs_alt'
+            output_file=r'../test_files/pdf/test_pdf2imgs_alt'
         )
 
     def test_add_img_water(self):
         add_img_water(
             input_file=self.INPUT_PDF,
             mark_file=self.INPUT_PDF,
-            output_file='./tests/test_files/pdf/test_add_img_water/add_img_res.pdf'
+            output_file='../test_files/pdf/test_add_img_water/add_img_res.pdf'
         )

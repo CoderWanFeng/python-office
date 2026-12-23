@@ -6,6 +6,8 @@
 
 import os
 
+from office.exceptions import MissingDependencyError
+
 
 def _load_moviepy():
     """按需加载 moviepy。
@@ -16,7 +18,7 @@ def _load_moviepy():
     try:
         from moviepy import VideoFileClip, AudioFileClip, concatenate_videoclips, concatenate_audioclips
     except ImportError as exc:
-        raise ModuleNotFoundError(
+        raise MissingDependencyError(
             "视频剪辑功能依赖 moviepy，请先安装：pip install moviepy"
         ) from exc
     return VideoFileClip, AudioFileClip, concatenate_videoclips, concatenate_audioclips
