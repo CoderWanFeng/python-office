@@ -89,6 +89,10 @@ def batch_rename_by_excel(
         skipped = []
         missing = []
         conflicts = []
+        # dry_run 模式下维护虚拟文件状态，使重复目标冲突、重复源文件与链式改名的
+        # 预览结果与真实执行保持一致。
+        virtual_removed = set()
+        virtual_added = set()
 
         for row in rows:
             old_name = _cell_text(row, old_index)
@@ -105,14 +109,34 @@ def batch_rename_by_excel(
 
             source = os.path.join(folder_path, old_name)
             target = os.path.join(folder_path, new_name)
-            if not os.path.isfile(source):
+            if dry_run:
+                src_key = os.path.normcase(os.path.abspath(source))
+                dst_key = os.path.normcase(os.path.abspath(target))
+                source_exists = (
+                    src_key in virtual_added
+                    or (src_key not in virtual_removed and os.path.isfile(source))
+                )
+                target_exists = (
+                    dst_key in virtual_added
+                    or (dst_key not in virtual_removed and os.path.exists(target))
+                )
+            else:
+                source_exists = os.path.isfile(source)
+                target_exists = os.path.exists(target)
+
+            if not source_exists:
                 missing.append(old_name)
                 continue
-            if os.path.exists(target):
+            if target_exists:
                 conflicts.append(old_name)
                 continue
 
-            if not dry_run:
+            if dry_run:
+                virtual_added.discard(src_key)
+                virtual_removed.add(src_key)
+                virtual_removed.discard(dst_key)
+                virtual_added.add(dst_key)
+            else:
                 os.rename(source, target)
             renamed.append((old_name, new_name))
 

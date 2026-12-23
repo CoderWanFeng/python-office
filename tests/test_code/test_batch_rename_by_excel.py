@@ -65,6 +65,43 @@ class TestBatchRenameByExcel(unittest.TestCase):
         self.assertTrue((self.folder / "a.txt").exists())
         self.assertFalse((self.folder / "b.txt").exists())
 
+    def test_dry_run_matches_real_execution_for_duplicate_targets_and_sources(self):
+        self._touch("a.txt", "b.txt")
+        excel = _make_excel(
+            self.tmp / "map.xlsx",
+            [("a.txt", "same.txt"), ("b.txt", "same.txt"), ("a.txt", "other.txt")],
+        )
+
+        dry_result = batch_rename_by_excel(str(excel), str(self.folder), dry_run=True)
+        # 预览不改动磁盘
+        self.assertTrue((self.folder / "a.txt").exists())
+        self.assertTrue((self.folder / "b.txt").exists())
+        self.assertFalse((self.folder / "same.txt").exists())
+
+        real_result = batch_rename_by_excel(str(excel), str(self.folder), dry_run=False)
+        self.assertEqual(dry_result, real_result)
+        self.assertEqual(dry_result["renamed"], [("a.txt", "same.txt")])
+        self.assertEqual(dry_result["conflicts"], ["b.txt"])
+        self.assertEqual(dry_result["missing"], ["a.txt"])
+
+    def test_dry_run_matches_real_execution_for_chained_renames(self):
+        self._touch("a.txt", "c.txt")
+        excel = _make_excel(
+            self.tmp / "map.xlsx",
+            [("a.txt", "b.txt"), ("c.txt", "a.txt"), ("b.txt", "d.txt")],
+        )
+
+        dry_result = batch_rename_by_excel(str(excel), str(self.folder), dry_run=True)
+        real_result = batch_rename_by_excel(str(excel), str(self.folder), dry_run=False)
+
+        self.assertEqual(dry_result, real_result)
+        self.assertEqual(
+            dry_result["renamed"],
+            [("a.txt", "b.txt"), ("c.txt", "a.txt"), ("b.txt", "d.txt")],
+        )
+        self.assertEqual(dry_result["conflicts"], [])
+        self.assertEqual(dry_result["missing"], [])
+
     def test_missing_source_file_is_reported(self):
         self._touch("a.txt")
         excel = _make_excel(self.tmp / "map.xlsx", [("a.txt", "b.txt"), ("不存在.txt", "c.txt")])
