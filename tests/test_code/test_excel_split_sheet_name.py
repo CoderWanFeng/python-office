@@ -87,6 +87,14 @@ class TestSplitExcelSheetName(unittest.TestCase):
 
         self.assertEqual(self.split_excel._to_valid_sheet_name("   ", used_names), "Sheet")
 
+    def test_build_split_output_path_only_changes_filename(self):
+        output = self.split_excel._build_split_output_path(
+            "/tmp/archive.xlsx.dir/demo.xlsx", "2026-12-20_120000"
+        )
+        self.assertEqual(
+            output, "/tmp/archive.xlsx.dir/demo_Split_2026-12-20_120000.xlsx"
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

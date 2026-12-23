@@ -39,3 +39,11 @@ def test_t0_returns_float():
 
     assert isinstance(result, float)
     assert result == pytest.approx(170.418)
+
+
+def test_t0_float_min_rate_does_not_raise_type_error():
+    """传入 float 类型 min_rate（如 CLI --min-rate 5.5）时不应抛 TypeError。"""
+    result = t0(buy_price=10, sale_price=11, shares=100, min_rate=5.5)
+
+    # 1100 - 1000 - 5.5 - 5.5 - 1100*0.001
+    assert float(result) == pytest.approx(87.9)

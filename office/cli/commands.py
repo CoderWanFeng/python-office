@@ -209,7 +209,7 @@ MODULES = {
                     {"name": "filepath", "positional": True, "metavar": "XLSX",
                      "help": "input Excel file"},
                     {"name": "column", "positional": True, "type": int, "metavar": "COL",
-                     "help": "column index (0-based)"},
+                     "help": "column index (1-based)"},
                     {"name": "worksheet_name",
                      "help": "worksheet name"},
                 ],
@@ -534,7 +534,7 @@ MODULES = {
                 ],
             },
             "merge4docx": {
-                "help": "input folder containing docx files to merge",
+                "help": "Merge multiple docx files",
                 "params": [
                     {"name": "input_path", "positional": True, "metavar": "PATH",
                      "help": "input file or folder path"},

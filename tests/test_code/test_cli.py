@@ -279,6 +279,11 @@ def test_dispatch_runtime_error_json_mode(capsys):
 # ---------------------------------------------------------------------------
 # 5. 平台守卫
 # ---------------------------------------------------------------------------
+def test_dispatch_blocks_windows_only_module_on_other_platforms(monkeypatch):
+    monkeypatch.setattr(sys, "platform", "linux")
+    args = build_parser().parse_args(["word", "docx2pdf", "a.docx"])
+    with pytest.raises(CliError, match="only available on: win32"):
+        dispatch("word", "docx2pdf", args, commands.MODULES)
 
 
 # ---------------------------------------------------------------------------
