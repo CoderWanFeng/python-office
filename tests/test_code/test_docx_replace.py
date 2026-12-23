@@ -114,6 +114,62 @@ class TestDocxReplace(unittest.TestCase):
         self.assertEqual(count, 1)
         self.assertEqual(Document(path).tables[0].cell(0, 0).text, '新值')
 
+    def test_replace_in_merged_table_cells_only_once(self):
+        path = os.path.join(self.root, 'merged.docx')
+        document = Document()
+        table = document.add_table(rows=2, cols=2)
+        table.cell(0, 0).merge(table.cell(0, 1))
+        table.cell(0, 0).text = '公司'
+        table.cell(1, 0).merge(table.cell(1, 1))
+        table.cell(1, 0).text = '公司名称'
+        document.save(path)
+
+        count = docx_replace(path, '公司', 'XX公司')
+
+        reloaded = Document(path)
+        self.assertEqual(count, 2)
+        self.assertEqual(reloaded.tables[0].cell(0, 0).text, 'XX公司')
+        self.assertEqual(reloaded.tables[0].cell(1, 0).text, 'XX公司名称')
+
+    def test_replace_in_vertically_merged_table_cells_only_once(self):
+        path = os.path.join(self.root, 'vmerged.docx')
+        document = Document()
+        table = document.add_table(rows=3, cols=2)
+        table.cell(0, 0).merge(table.cell(2, 0))
+        table.cell(0, 0).text = '公司'
+        table.cell(0, 1).text = '部门'
+        document.save(path)
+
+        count = docx_replace(path, '公司', 'XX公司')
+
+        reloaded = Document(path)
+        self.assertEqual(count, 1)
+        self.assertEqual(reloaded.tables[0].cell(0, 0).text, 'XX公司')
+
+    def test_replace_in_shared_and_independent_section_headers_footers(self):
+        path = os.path.join(self.root, 'sections.docx')
+        document = Document()
+        document.sections[0].header.paragraphs[0].text = '公司机密'
+        document.sections[0].footer.paragraphs[0].text = '公司版权'
+        # 第 2 节默认继承第 1 节页眉页脚
+        document.add_section()
+        # 第 3 节页眉独立，页脚仍继承第 1 节
+        section3 = document.add_section()
+        section3.header.is_linked_to_previous = False
+        section3.header.paragraphs[0].text = '公司附录'
+        document.save(path)
+
+        count = docx_replace(path, '公司', 'XX公司')
+
+        reloaded = Document(path)
+        # 共 3 处：第 1 节页眉、第 1 节页脚、第 3 节独立页眉
+        self.assertEqual(count, 3)
+        self.assertEqual(reloaded.sections[0].header.paragraphs[0].text, 'XX公司机密')
+        self.assertEqual(reloaded.sections[1].header.paragraphs[0].text, 'XX公司机密')
+        self.assertEqual(reloaded.sections[2].header.paragraphs[0].text, 'XX公司附录')
+        self.assertEqual(reloaded.sections[0].footer.paragraphs[0].text, 'XX公司版权')
+        self.assertEqual(reloaded.sections[2].footer.paragraphs[0].text, 'XX公司版权')
+
     def test_missing_file_and_bad_rules(self):
         with self.assertRaises(FileNotFoundError):
             docx_replace(os.path.join(self.root, 'none.docx'), 'a', 'b')
