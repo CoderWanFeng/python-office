@@ -1,0 +1,8 @@
+schema_version: 1
+module_path: gui
+title: 桌面 GUI 应用集合（PDF转Word 与 qtpy Gallery）
+scope:
+    - gui/
+source_files: []
+depends_on: []
+related_to: []

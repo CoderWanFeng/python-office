@@ -1,0 +1,11 @@
+schema_version: 1
+module_path: skills/automation_tools
+title: 自动化办公 Skills 能力集合（工具/微信/Web/锐明）
+scope:
+    - skills/tools/
+    - skills/web/
+    - skills/wechat/
+    - skills/ruiming/
+source_files: []
+depends_on: []
+related_to: []

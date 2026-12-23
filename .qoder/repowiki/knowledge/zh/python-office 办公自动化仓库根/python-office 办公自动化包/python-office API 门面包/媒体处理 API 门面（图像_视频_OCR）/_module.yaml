@@ -1,0 +1,10 @@
+schema_version: 1
+module_path: office/api/media_handling
+title: 媒体处理 API 门面（图像/视频/OCR）
+scope:
+    - office/api/image.py
+    - office/api/video.py
+    - office/api/ocr.py
+source_files: []
+depends_on: []
+related_to: []

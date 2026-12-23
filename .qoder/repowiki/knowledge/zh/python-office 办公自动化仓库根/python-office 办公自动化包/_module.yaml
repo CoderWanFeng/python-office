@@ -1,0 +1,8 @@
+schema_version: 1
+module_path: office
+title: python-office 办公自动化包
+scope:
+    - office/
+source_files: []
+depends_on: []
+related_to: []

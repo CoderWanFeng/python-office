@@ -1,0 +1,8 @@
+schema_version: 1
+module_path: office/api
+title: python-office API 门面包
+scope:
+    - office/api/
+source_files: []
+depends_on: []
+related_to: []

@@ -5,6 +5,9 @@
 - [office/api/pdf.py](file://office/api/pdf.py)
 - [skills/pdf/__init__.py](file://skills/pdf/__init__.py)
 - [examples/popdf/pdf_demo.py](file://examples/popdf/pdf_demo.py)
+- [office/lib/pdf/add_watermark_service.py](file://office/lib/pdf/add_watermark_service.py)
+- [office/lib/ppt/ppt2pdf_service.py](file://office/lib/ppt/ppt2pdf_service.py)
+- [office/lib/utils/pandas_mem.py](file://office/lib/utils/pandas_mem.py)
 </cite>
 
 ## 目录
@@ -19,7 +22,7 @@
 9. [结论](#结论)
 
 ## 简介
-本章节面向Python-Office的PDF处理模块，系统梳理并说明其提供的13个PDF相关技能：pdf2docx（PDF转Word）、pdf2imgs（PDF转图片）、txt2pdf（文本转PDF）、encrypt4pdf（PDF加密）、decrypt4pdf（PDF解密）、split4pdf（PDF拆分）、del4pdf（删除页面）、add_text_watermark（文字水印）、add_img_water（图片水印）、merge2pdf（合并PDF）等。文档将围绕API接口、参数配置与实际应用场景展开，帮助读者快速上手并正确调用各能力。
+本章节面向Python-Office的PDF处理模块，系统梳理并说明其提供的PDF相关能力：pdf2docx（PDF转Word）、pdf2imgs（PDF转图片）、txt2pdf（文本转PDF）、encrypt4pdf（PDF加密）、decrypt4pdf（PDF解密）、split4pdf（PDF拆分）、del4pdf（删除页面）、add_text_watermark（文字水印）、add_img_water（图片水印）、merge2pdf（合并PDF）等。文档围绕API接口、参数配置与实际应用场景展开，帮助读者快速上手并正确调用各能力。
 
 ## 项目结构
 PDF处理功能在仓库中采用“API层 + Skills层”的组织方式：
@@ -74,7 +77,7 @@ s_all --> s_add_params
 ## 核心组件
 本节概述PDF处理模块的核心API函数及其职责边界。所有函数均位于API层，负责参数校验、兼容性处理与默认值设置，并将实际工作委托给底层popdf库。
 
-- pdf2docx：将PDF转换为Word文档；支持多种输入输出路径组合，兼容旧版参数。
+- pdf2docx：将PDF转换为Word文档；支持多种输入输出路径组合，兼容旧版参数。当仅传入input_file时，默认在同目录生成同名.docx文件。
 - pdf2imgs：将PDF逐页或合并为图片；支持是否合并为一张图的开关。
 - txt2pdf：将纯文本文件转换为PDF；提供默认输出文件名。
 - encrypt4pdf：为PDF设置用户密码进行加密。
@@ -120,6 +123,7 @@ API-->>User : 返回None或执行状态
 - 行为要点：
   - 当同时传入input_file与output_path时，自动拼接输出文件名。
   - 优先单个识别模式（input_file + output_file）。
+  - 当仅传入input_file时，默认在同目录生成同名.docx文件。
   - 也支持批量路径模式（input_path + output_path）。
 - 典型场景：
   - 将扫描版或排版复杂的PDF转为可编辑的Word文档，便于二次加工。
@@ -132,16 +136,19 @@ ModeA --> |是| BuildOut["根据 input_file 名称构建 output_file"]
 BuildOut --> CallPopdfA["调用 popdf.pdf2docx(input_file, output_file)"]
 ModeA --> |否| ModeB{"是否传入 input_file 且 output_file ?"}
 ModeB --> |是| CallPopdfB["调用 popdf.pdf2docx(input_file, output_file)"]
-ModeB --> |否| ModeC{"是否传入 input_path 且 output_path ?"}
-ModeC --> |是| CallPopdfC["调用 popdf.pdf2docx(input_path, output_path)"]
-ModeC --> |否| End(["结束"])
+ModeB --> |否| ModeC{"是否仅传入 input_file ?"}
+ModeC --> |是| DefaultOut["默认输出到同目录同名 .docx"]
+DefaultOut --> CallPopdfD["调用 popdf.pdf2docx(input_file, output_file)"]
+ModeC --> |否| ModeD{"是否传入 input_path 且 output_path ?"}
+ModeD --> |是| CallPopdfC["调用 popdf.pdf2docx(input_path, output_path)"]
+ModeD --> |否| End(["结束"])
 ```
 
 图表来源
-- [office/api/pdf.py:48-88](file://office/api/pdf.py#L48-L88)
+- [office/api/pdf.py:48-92](file://office/api/pdf.py#L48-L92)
 
 章节来源
-- [office/api/pdf.py:48-88](file://office/api/pdf.py#L48-L88)
+- [office/api/pdf.py:48-92](file://office/api/pdf.py#L48-L92)
 
 ### pdf2imgs（PDF转图片）
 - 功能：将PDF转换为图片，可选择是否合并为一张图。
@@ -317,10 +324,10 @@ CallPopdf --> End(["结束"])
 ```
 
 图表来源
-- [office/api/pdf.py:250-289](file://office/api/pdf.py#L250-L289)
+- [office/api/pdf.py:250-289](file://office/api/pdf.py#L250-289)
 
 章节来源
-- [office/api/pdf.py:250-289](file://office/api/pdf.py#L250-L289)
+- [office/api/pdf.py:250-289](file://office/api/pdf.py#L250-289)
 
 ### del4pdf（删除页面）
 - 功能：删除PDF中的指定页面。
@@ -421,6 +428,10 @@ SkillsInit["skills/pdf/__init__.py"] --> OfficeApi
   - 确保输出目录存在且有写入权限；必要时在调用前创建目录。
 - 弃用参数：
   - 尽量避免使用被标记为弃用的参数，以减少未来升级带来的兼容性问题。
+- 加密PDF处理：
+  - 当对加密PDF进行水印等操作时，若密码错误，底层服务会返回False而非抛出异常，调用方应基于返回值判断是否需要重试或提示用户重新输入密码。
+- PPT转PDF资源释放：
+  - ppt2pdf在PowerPoint打开或另存失败时也会退出程序，避免遗留隐藏的PowerPoint进程。
 
 [本节为通用指导，不直接分析具体文件]
 
@@ -429,12 +440,18 @@ SkillsInit["skills/pdf/__init__.py"] --> OfficeApi
   - 参数弃用警告：当使用pdf_path、out_dir、one_by_one、output、pdf_file_in、pdf_file_mark、pdf_file_out、pdf_file、output_file_name等旧参数时会触发DeprecationWarning。请迁移至新参数。
   - 输出路径为空：部分函数在未显式指定output_file时会使用默认路径，确认默认路径是否符合预期。
   - 水印位置异常：add_text_watermark默认point为(30,30)，如需调整位置请显式传入point。
+  - 加密PDF解密失败：当对加密PDF进行水印等操作时，若密码错误，底层服务会返回False。调用方应捕获该情况并提示用户重新输入密码。
+  - PPT转PDF残留进程：ppt2pdf已通过try/finally确保无论成功失败都会退出PowerPoint应用，避免遗留隐藏进程。
 - 调试建议：
   - 逐步缩小问题范围：先验证输入文件是否存在且可读，再检查输出路径是否可写。
   - 单独调用底层popdf函数：若API层正常但结果异常，可尝试直接调用popdf对应函数以定位是否为第三方库问题。
+  - 检查可选依赖：PDF水印功能依赖reportlab、PyPDF2和tqdm，缺失时将抛出MissingDependencyError，请按提示安装依赖。
 
 章节来源
 - [office/api/pdf.py:48-464](file://office/api/pdf.py#L48-L464)
+- [office/lib/pdf/add_watermark_service.py:24-37](file://office/lib/pdf/add_watermark_service.py#L24-L37)
+- [office/lib/pdf/add_watermark_service.py:101-111](file://office/lib/pdf/add_watermark_service.py#L101-L111)
+- [office/lib/ppt/ppt2pdf_service.py:20-36](file://office/lib/ppt/ppt2pdf_service.py#L20-L36)
 
 ## 结论
-Python-Office的PDF处理模块通过统一的API层与清晰的Skills层组织，提供了覆盖格式转换、安全操作、页面管理与水印添加的完整能力集。API层对历史参数做了良好兼容，降低了迁移成本；Skills层则便于按功能维度复用与扩展。在实际项目中，建议优先使用新版参数与函数名，并结合业务场景选择合适的处理策略，以获得稳定高效的PDF处理能力。
+Python-Office的PDF处理模块通过统一的API层与清晰的Skills层组织，提供了覆盖格式转换、安全操作、页面管理与水印添加的完整能力集。API层对历史参数做了良好兼容，降低了迁移成本；Skills层则便于按功能维度复用与扩展。在实际项目中，建议优先使用新版参数与函数名，并结合业务场景选择合适的处理策略，以获得稳定高效的PDF处理能力。针对加密PDF的水印操作，当前实现会在密码错误时返回False，调用方应据此进行错误处理与用户提示。

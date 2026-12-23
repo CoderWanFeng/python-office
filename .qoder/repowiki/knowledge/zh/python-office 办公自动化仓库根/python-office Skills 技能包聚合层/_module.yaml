@@ -1,0 +1,8 @@
+schema_version: 1
+module_path: skills
+title: python-office Skills 技能包聚合层
+scope:
+    - skills/
+source_files: []
+depends_on: []
+related_to: []

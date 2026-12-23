@@ -1,0 +1,8 @@
+schema_version: 1
+module_path: office/lib/excel
+title: Excel 工作表处理工具集
+scope:
+    - office/lib/excel/
+source_files: []
+depends_on: []
+related_to: []

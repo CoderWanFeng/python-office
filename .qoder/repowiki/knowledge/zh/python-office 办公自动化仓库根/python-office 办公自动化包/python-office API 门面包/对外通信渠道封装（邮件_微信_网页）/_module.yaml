@@ -1,0 +1,10 @@
+schema_version: 1
+module_path: office/api/communication
+title: 对外通信渠道封装（邮件/微信/网页）
+scope:
+    - office/api/email.py
+    - office/api/wechat.py
+    - office/api/web.py
+source_files: []
+depends_on: []
+related_to: []
