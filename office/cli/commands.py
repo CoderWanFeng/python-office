@@ -62,10 +62,10 @@ MODULES = {
                     {"name": "input_file", "positional": True, "metavar": "PDF",
                      "help": "input PDF file"},
                     {"name": "output_file", "help": "output PDF file"},
-                    {"name": "from_page", "type": int, "default": -1,
-                     "help": "first page (0-based)"},
+                    {"name": "from_page", "type": int, "default": 1,
+                     "help": "first page number (1-based)"},
                     {"name": "to_page", "type": int, "default": -1,
-                     "help": "last page"},
+                     "help": "last page number (1-based), -1 for the last page"},
                 ],
             },
             "merge2pdf": {

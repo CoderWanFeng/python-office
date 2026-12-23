@@ -155,7 +155,7 @@ def txt2pdf(input_file=None, output_file=None):
     popdf.txt2pdf(input_file=input_file, output_file=output_file)
 
 
-def split4pdf(input_file=None, output_file=None, from_page=-1, to_page=-1):
+def split4pdf(input_file=None, output_file=None, from_page=1, to_page=-1):
     """Split PDF file.
 
     拆分PDF文件。
@@ -165,14 +165,16 @@ def split4pdf(input_file=None, output_file=None, from_page=-1, to_page=-1):
     Args:
         input_file (str, optional): path to the PDF file / PDF文件路径
         output_file (str, optional): output path for split PDF file / 输出拆分后的PDF文件路径。Default / 默认: './output_path/split_pdf.pdf'
-        from_page (int, optional): starting page number / 起始页码。Default / 默认: -1 (from first page / 从第一页开始)
-        to_page (int, optional): ending page number / 结束页码。Default / 默认: -1 (to last page / 到最后一页结束)
+        from_page (int, optional): starting page number, 1-based / 起始页码（从 1 开始）。Default / 默认: 1 (the first page / 第一页)
+        to_page (int, optional): ending page number, 1-based / 结束页码（从 1 开始）。Default / 默认: -1 (to the last page / 到最后一页结束)
 
     Returns:
         None
     """
     if output_file is None:
         output_file = r'./output_path/split_pdf.pdf'
+    if from_page in (None, -1):
+        from_page = 1
 
     popdf.split4pdf(input_file=input_file, output_file=output_file,
                     from_page=from_page, to_page=to_page)
