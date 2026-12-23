@@ -98,6 +98,10 @@ def build_parser(registry=None):
         for command_name in sorted(module.get("commands", {})):
             command = module["commands"][command_name]
             command_parser = command_sub.add_parser(command_name, help=command.get("help", ""))
+            command_parser.add_argument(
+                "--json", action="store_true", default=argparse.SUPPRESS,
+                help="machine readable output",
+            )
             _add_params(command_parser, command.get("params", []))
     return parser
 
