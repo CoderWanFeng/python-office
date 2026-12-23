@@ -21,3 +21,6 @@ tests/test_files/
 *.dmg
 
 .workbuddy
+
+# Qoder IDE 本地缓存
+.qoder/
