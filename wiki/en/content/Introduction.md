@@ -27,6 +27,8 @@
 9. [Conclusion](#conclusion)
 
 ## Introduction
+> **Maintenance note**: python-office is a standard open-source project. Day-to-day issue triage, PR review, regression testing, and wiki maintenance are assisted by [Qoder](https://qoder.com/), with final merge decisions made by the project maintainer.
+
 Python-office is a Python-based automation toolkit designed to simplify everyday office tasks with minimal effort. Its primary goal is to reduce the learning curve for beginners while delivering powerful, ready-to-use capabilities across common automation scenarios. The library achieves this by offering a modular facade that wraps complex operations behind simple, one-line command APIs.
 
 Key benefits highlighted by the project:

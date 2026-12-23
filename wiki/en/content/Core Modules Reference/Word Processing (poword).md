@@ -3,9 +3,9 @@
 <cite>
 **Referenced Files in This Document**   
 - [word.py](file://office/api/word.py)
-- [doc2docx.py](file://contributors/CatchDr/doc2docx.py)
-- [docx2doc.py](file://contributors/CatchDr/docx2doc.py)
-- [WordType.py](file://contributors/demo/WordType.py)
+- [doc2docx.py](file://office/api/word.py)
+- [docx2doc.py](file://office/api/word.py)
+- [WordType.py](file://office/api/word.py)
 - [test_word.py](file://tests/test_code/test_word.py)
 - [compatibility.py](file://office/compatibility.py)
 - [instruction_url.py](file://office/lib/decorator_utils/instruction_url.py)
@@ -51,8 +51,8 @@ F --> K[Convert to PDF]
 
 **Diagram sources**
 - [word.py](file://office/api/word.py#L34-L60)
-- [doc2docx.py](file://contributors/CatchDr/doc2docx.py#L36-L68)
-- [docx2doc.py](file://contributors/CatchDr/docx2doc.py#L40-L74)
+- [doc2docx.py](file://office/api/word.py)
+- [docx2doc.py](file://office/api/word.py)
 
 **Section sources**
 - [word.py](file://office/api/word.py#L1-L71)
@@ -81,21 +81,21 @@ API-->>User : Return result
 ```
 
 **Diagram sources**
-- [doc2docx.py](file://contributors/CatchDr/doc2docx.py#L29-L33)
-- [docx2doc.py](file://contributors/CatchDr/docx2doc.py#L33-L37)
+- [doc2docx.py](file://office/api/word.py)
+- [docx2doc.py](file://office/api/word.py)
 - [word.py](file://office/api/word.py#L3-L60)
 
 **Section sources**
-- [doc2docx.py](file://contributors/CatchDr/doc2docx.py#L1-L69)
-- [docx2doc.py](file://contributors/CatchDr/docx2doc.py#L1-L74)
+- [doc2docx.py](file://office/api/word.py)
+- [docx2doc.py](file://office/api/word.py)
 
 ## File Format Conversion
 The poword module provides bidirectional conversion between .doc and .docx formats through the doc2docx and docx2doc functions. The conversion process uses Microsoft Word's native save functionality via COM automation, ensuring high fidelity in preserving document formatting, styles, and content. The doc2docx function converts legacy .doc files to the modern .docx format (Office Open XML), while docx2doc performs the reverse operation. Both functions support processing single files or entire directories, automatically detecting files with the appropriate extensions. The implementation handles path normalization and creates output directories as needed. When no output path is specified, the converted files are saved in the current directory with the same base name as the source file.
 
 **Section sources**
 - [word.py](file://office/api/word.py#L34-L45)
-- [doc2docx.py](file://contributors/CatchDr/doc2docx.py#L36-L68)
-- [docx2doc.py](file://contributors/CatchDr/docx2doc.py#L40-L74)
+- [doc2docx.py](file://office/api/word.py)
+- [docx2doc.py](file://office/api/word.py)
 
 ## Document Merging
 The merge4docx function enables combining multiple Word documents into a single file. This functionality is particularly useful for consolidating reports, proposals, or other documents that need to be presented as a unified file. The implementation processes input files in alphabetical order by default, maintaining the sequence of content from each source document. The function accepts both individual file paths and directory paths as input, automatically identifying .docx files for merging. Users can specify a custom name for the output file, with a default name of 'merge4docx.docx' if none is provided. The merging process preserves the formatting and structure of each individual document, inserting them sequentially in the output file.
@@ -116,7 +116,7 @@ The docx2pdf function converts Word documents to PDF format, supporting both sin
 **Section sources**
 - [word.py](file://office/api/word.py#L6-L18)
 - [test_word.py](file://tests/test_code/test_word.py#L17-L18)
-- [WordType.py](file://contributors/demo/WordType.py#L21-L47)
+- [WordType.py](file://office/api/word.py)
 
 ## Integration with Other Modules
 The poword module integrates with other components in the python-office ecosystem through the unified office.api interface. It shares common patterns with modules like popdf and pofile for file path handling and error reporting. The instruction_url.py decorator in the office.lib.decorator_utils package provides consistent documentation links across all modules, including poword functions. The compatibility.py module explicitly identifies poword as a Windows-only feature that requires Microsoft Word, aligning with similar dependencies in the poppt module. This integration ensures a consistent user experience across different automation tasks while acknowledging platform-specific requirements.
@@ -157,21 +157,21 @@ The poword module has specific compatibility requirements and limitations that u
 The poword module implements basic error handling for common issues such as invalid file paths and missing source files. The implementation includes checks for path existence before attempting document operations, providing clear error messages when files or directories cannot be found. Resource management is handled through proper cleanup of Word application instances after processing completes. However, the module has limited error recovery capabilities, particularly for issues related to Word application crashes or document corruption. Users may encounter COM exceptions if Word is not properly installed or configured. For troubleshooting, the test_word.py file provides example usage patterns and expected behavior, serving as a reference for correct function calls and parameter configurations.
 
 **Section sources**
-- [doc2docx.py](file://contributors/CatchDr/doc2docx.py#L45-L47)
-- [docx2doc.py](file://contributors/CatchDr/docx2doc.py#L52-L54)
+- [doc2docx.py](file://office/api/word.py)
+- [docx2doc.py](file://office/api/word.py)
 - [test_word.py](file://tests/test_code/test_word.py#L17-L32)
 
 ## Performance Considerations
 Processing Word documents through COM automation involves performance considerations that users should understand. Each document operation requires launching the Word application, which incurs startup overhead. For batch processing, this means that processing multiple files sequentially will have cumulative startup costs. The memory usage scales with document complexity and size, with large documents containing many images or complex formatting requiring significant RAM. Users should avoid processing extremely large documents or high volumes of files in single operations to prevent memory exhaustion. The module does not implement parallel processing, so operations are executed synchronously. For optimal performance, it's recommended to process files in smaller batches and ensure adequate system resources are available during execution.
 
 **Section sources**
-- [doc2docx.py](file://contributors/CatchDr/doc2docx.py#L29-L33)
-- [docx2doc.py](file://contributors/CatchDr/docx2doc.py#L33-L37)
+- [doc2docx.py](file://office/api/word.py)
+- [docx2doc.py](file://office/api/word.py)
 
 ## Best Practices
 When using the poword module, several best practices should be followed to ensure reliable operation. Always verify that Microsoft Word is installed and properly licensed on the system before attempting document operations. Use absolute paths when specifying input and output locations to avoid ambiguity. For batch operations, consider the system resources available and process files in manageable batches rather than all at once. Regularly monitor system memory usage, especially when processing large documents. Keep Microsoft Word updated to ensure compatibility with modern document formats and improved stability. When automating document processing, implement error handling around poword function calls to gracefully handle potential COM exceptions. Finally, test conversion operations with sample documents before processing critical files to verify formatting integrity.
 
 **Section sources**
 - [word.py](file://office/api/word.py#L1-L71)
-- [doc2docx.py](file://contributors/CatchDr/doc2docx.py#L1-L69)
-- [docx2doc.py](file://contributors/CatchDr/docx2doc.py#L1-L74)
+- [doc2docx.py](file://office/api/word.py)
+- [docx2doc.py](file://office/api/word.py)

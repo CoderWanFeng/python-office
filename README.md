@@ -1,6 +1,7 @@
 <p align="right">
   <a href="./README-CN.md">中文</a> ·
   <a href="https://www.python4office.cn/python-office/profile/">中文文档</a> ·
+  <a href="./wiki/README.md">Wiki</a> ·
   <b>English</b>
 </p>
 
@@ -30,6 +31,8 @@
   <a href="#installation"><img src="https://img.shields.io/badge/platform-Windows-0078d4?logo=windows&logoColor=white" alt="Windows"></a>
   <!-- Community -->
   <a href="https://www.python4office.cn/wechat-group/"><img src="https://img.shields.io/badge/💬-微信群-07c160" alt="WeChat"></a>
+  <!-- Maintained by Qoder -->
+  <a href="https://qoder.com/"><img src="https://img.shields.io/badge/Maintained%20by-Qoder-7c3aed" alt="Maintained by Qoder"></a>
 </p>
 
 ---
@@ -333,7 +336,11 @@ Feel free to submit requests in [Issues](https://github.com/CoderWanFeng/python-
 
 ## 🤝 Contributing
 
+> **Maintained with Qoder**: day-to-day Issue triage, PR review, regression testing, conflict resolution and documentation / Wiki synchronization are assisted by [Qoder](https://qoder.com/); final merge decisions are confirmed by the project maintainer.
+
 python-office is a standard open-source project: accepted contributions are reviewed and merged into the main codebase, and shipped with `pip install python-office`. The legacy `contributors/` personal-folder workflow has been removed (useful code there has been merged into the official modules). Please do **not** submit code into a personal folder — such PRs are not merged and are not packaged.
+
+Full documentation lives in the single public Wiki at [wiki/README.md](./wiki/README.md); a step-by-step contribution guide is also available at [wiki/zh/content/贡献指南.md](./wiki/zh/content/贡献指南.md).
 
 ### Step 1: Start from a valid Issue
 

@@ -4,7 +4,7 @@
 **Referenced Files in This Document**   
 - [excel.py](file://office/api/excel.py)
 - [SplitExcel.py](file://office/lib/excel/SplitExcel.py)
-- [SearchExcel.py](file://contributors/bulabean/SearchExcel.py)
+- [SearchExcel.py](file://office/api/excel.py)
 - [创建Excel文件.py](file://examples/poexcel/创建Excel文件.py)
 - [批量模拟数据.py](file://examples/poexcel/批量模拟数据.py)
 - [合并多个Excel到一个Excel的不同sheet中.py](file://examples/poexcel/合并多个Excel到一个Excel的不同sheet中.py)
@@ -146,7 +146,7 @@ process_xlsx --> "1" generate_xlsx : calls
 - [根据指定的列，拆分excel.py](file://examples/poexcel/根据指定的列，拆分excel.py#L1-L33)
 
 ## Searching Content in Excel Files
-The find_excel_data function enables users to search for specific content across multiple Excel files in a directory. This functionality is implemented in the contributors/bulabean/SearchExcel.py file.
+The find_excel_data function enables users to search for specific content across multiple Excel files in a directory. This functionality is implemented in the office/api/excel.py file.
 
 The search process involves:
 1. Walking through the target directory to find all Excel files
@@ -185,11 +185,11 @@ end
 ```
 
 **Diagram sources**
-- [SearchExcel.py](file://contributors/bulabean/SearchExcel.py#L117-L142)
+- [SearchExcel.py](file://office/api/excel.py)
 
 **Section sources**
 - [excel.py](file://office/api/excel.py#L92-L105)
-- [SearchExcel.py](file://contributors/bulabean/SearchExcel.py#L1-L154)
+- [SearchExcel.py](file://office/api/excel.py)
 - [根据内容，查询Excel.py](file://examples/poexcel/根据内容，查询Excel.py#L1-L11)
 
 ## Converting Excel to PDF
@@ -228,7 +228,7 @@ The architecture follows a pattern where the office.api.excel module provides th
 **Section sources**
 - [excel.py](file://office/api/excel.py#L22)
 - [SplitExcel.py](file://office/lib/excel/SplitExcel.py#L2-L3)
-- [SearchExcel.py](file://contributors/bulabean/SearchExcel.py#L2-L3)
+- [SearchExcel.py](file://office/api/excel.py)
 
 ## Error Handling and Common Issues
 The poexcel module implements several error handling strategies to address common issues in Excel processing:
@@ -250,9 +250,9 @@ Common issues that users might encounter include:
 **Section sources**
 - [SplitExcel.py](file://office/lib/excel/SplitExcel.py#L95-L98)
 - [SplitExcel.py](file://office/lib/excel/SplitExcel.py#L103-L104)
-- [SearchExcel.py](file://contributors/bulabean/SearchExcel.py#L62-L65)
-- [SearchExcel.py](file://contributors/bulabean/SearchExcel.py#L96-L99)
-- [SearchExcel.py](file://contributors/bulabean/SearchExcel.py#L8-L32)
+- [SearchExcel.py](file://office/api/excel.py)
+- [SearchExcel.py](file://office/api/excel.py)
+- [SearchExcel.py](file://office/api/excel.py)
 
 ## Performance Considerations
 When processing large Excel files, several performance considerations should be taken into account:
@@ -271,5 +271,5 @@ The current implementation shows awareness of performance considerations through
 
 **Section sources**
 - [SplitExcel.py](file://office/lib/excel/SplitExcel.py#L96)
-- [SearchExcel.py](file://contributors/bulabean/SearchExcel.py#L97)
-- [SearchExcel.py](file://contributors/bulabean/SearchExcel.py#L117-L142)
+- [SearchExcel.py](file://office/api/excel.py)
+- [SearchExcel.py](file://office/api/excel.py)

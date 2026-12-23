@@ -182,7 +182,7 @@ All file operations use atomic operations where possible to prevent data corrupt
 
 **Section sources**
 - [file.py](file://office/api/file.py#L23)
-- [contributors/sustnf/file.py](file://contributors/sustnf/file.py#L3-L88)
+- [office/api/file.py](file://office/api/file.py)
 
 ## Performance Considerations
 
@@ -200,7 +200,7 @@ Frequently accessed file metadata is cached to reduce redundant system calls, im
 
 **Section sources**
 - [file.py](file://office/api/file.py#L33-L162)
-- [contributors/sustnf/file.py](file://contributors/sustnf/file.py#L33-L44)
+- [office/api/file.py](file://office/api/file.py)
 
 ## Error Handling and Common Issues
 
@@ -218,7 +218,7 @@ File operations include checks for race conditions, such as files being modified
 
 **Section sources**
 - [file.py](file://office/api/file.py#L23)
-- [contributors/sustnf/file.py](file://contributors/sustnf/file.py#L8-L19)
+- [office/api/file.py](file://office/api/file.py)
 
 ## Conclusion
 The File Management API provides a robust set of tools for automating common file operations. With its comprehensive feature set and cross-platform compatibility, it enables efficient handling of file system tasks ranging from simple batch renames to complex content-based searches. The API's design emphasizes usability, performance, and reliability, making it suitable for both interactive use and integration into larger automation workflows.

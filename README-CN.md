@@ -1,6 +1,7 @@
 <p align="right">
   <a href="./README.md">English</a> ·
   <a href="https://www.python4office.cn/python-office/profile/">中文文档</a> ·
+  <a href="./wiki/README.md">Wiki</a> ·
   <b>中文</b>
 </p>
 
@@ -34,6 +35,8 @@
   <!-- Community -->
   <a href="https://www.python4office.cn/wechat-group/"><img src="https://img.shields.io/badge/💬-微信交流群-07c160" alt="WeChat"></a>
   <a href="https://www.python-office.com/video/video.html"><img src="https://img.shields.io/badge/🎬-视频教程-ff4757" alt="Video"></a>
+  <!-- Maintained by Qoder -->
+  <a href="https://qoder.com/"><img src="https://img.shields.io/badge/由-Qoder%20协助维护-7c3aed" alt="Maintained by Qoder"></a>
 </p>
 
 ---
@@ -337,7 +340,11 @@ python-office 适用于以下人群和场景：
 
 ## 🤝 贡献代码
 
+> **由 Qoder 协助维护**：日常的 Issue 分类、PR 审核、回归测试、冲突处理与文档 / Wiki 同步由 [Qoder](https://qoder.com/) 协助完成，最终合并由项目维护者确认。
+
 python-office 是一个正式的开源项目，所有贡献在 Review 通过后都会合并进主干，随 `pip install python-office` 一起发布。原 `contributors/` 个人文件夹模式已移除（其中有用的代码已合并到正式模块），请不要再把代码提交到个人目录，这类提交不会被合入也不会随包发布。
+
+完整文档见唯一的公开 Wiki：[wiki/README.md](./wiki/README.md)；分步贡献流程见 [wiki/zh/content/贡献指南.md](./wiki/zh/content/贡献指南.md)。
 
 ### 第一步：先对应一个有效的 Issue
 

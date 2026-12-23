@@ -35,7 +35,7 @@ python-office is a comprehensive Python library designed to simplify office auto
 
 ## Project Structure
 
-The python-office project follows a modular structure with clear separation of concerns. The core functionality is organized under the `office` package, with specialized sub-modules in the `api` directory for different office automation tasks. The project includes example scripts, test files, and contributor modules that demonstrate usage patterns and extend functionality.
+The python-office project follows a modular structure with clear separation of concerns. The core functionality is organized under the `office` package, with specialized sub-modules in the `api` directory for different office automation tasks. The project includes example scripts, test files, and the `skills/` directory (86 per-function Skills with `SKILL.md`) that demonstrate usage patterns and expose functionality to AI tools.
 
 ```mermaid
 graph TD

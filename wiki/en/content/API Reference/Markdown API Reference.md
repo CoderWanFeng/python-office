@@ -6,8 +6,8 @@
 - [Excel转Markdown.py](file://examples/pomarkdown/Excel转Markdown.py)
 - [test_markdown.py](file://tests/test_code/test_markdown.py)
 - [compatibility.py](file://office/compatibility.py)
-- [markdown_link_image_to_base64.py](file://contributors/yinzeyuan/markdown_link_image_to_base64.py)
-- [check_local_dir_image_link_markdown.py](file://contributors/yinzeyuan/check_local_dir_image_link_markdown.py)
+- [markdown_link_image_to_base64.py](file://office/api/markdown.py)
+- [check_local_dir_image_link_markdown.py](file://office/api/markdown.py)
 </cite>
 
 ## Table of Contents
@@ -29,23 +29,23 @@ This document provides a comprehensive API reference for the Markdown module (po
 The Markdown API resides under office/api/markdown.py and is complemented by:
 - An example script that demonstrates Excel-to-Markdown conversion workflows
 - Unit tests validating the API’s behavior
-- Utility scripts in contributors/yinzeyuan that illustrate Markdown image handling workflows (useful for post-processing Markdown outputs)
+- Helper utilities in `office/api/markdown.py` (and the Skills under `skills/markdown/`) that illustrate Markdown image handling workflows (useful for post-processing Markdown outputs)
 
 ```mermaid
 graph TB
 A["office/api/markdown.py<br/>Public API: excel2markdown"] --> B["pomarkdown library<br/>Underlying implementation"]
 C["examples/pomarkdown/Excel转Markdown.py<br/>Usage example"] --> A
 D["tests/test_code/test_markdown.py<br/>Unit test"] --> A
-E["contributors/yinzeyuan/markdown_link_image_to_base64.py<br/>Post-process images to inline base64"] --> F["Markdown output"]
-G["contributors/yinzeyuan/check_local_dir_image_link_markdown.py<br/>Validate image link integrity"] --> F
+E["office/api/markdown.py<br/>Post-process images to inline base64"] --> F["Markdown output"]
+G["office/api/markdown.py<br/>Validate image link integrity"] --> F
 ```
 
 **Diagram sources**
 - [markdown.py](file://office/api/markdown.py#L1-L21)
 - [Excel转Markdown.py](file://examples/pomarkdown/Excel转Markdown.py#L1-L81)
 - [test_markdown.py](file://tests/test_code/test_markdown.py#L1-L22)
-- [markdown_link_image_to_base64.py](file://contributors/yinzeyuan/markdown_link_image_to_base64.py#L1-L45)
-- [check_local_dir_image_link_markdown.py](file://contributors/yinzeyuan/check_local_dir_image_link_markdown.py#L1-L63)
+- [markdown_link_image_to_base64.py](file://office/api/markdown.py)
+- [check_local_dir_image_link_markdown.py](file://office/api/markdown.py)
 
 **Section sources**
 - [markdown.py](file://office/api/markdown.py#L1-L21)
@@ -177,11 +177,11 @@ H --> I["Append data URL entry at end"]
 ```
 
 **Diagram sources**
-- [markdown_link_image_to_base64.py](file://contributors/yinzeyuan/markdown_link_image_to_base64.py#L1-L45)
+- [markdown_link_image_to_base64.py](file://office/api/markdown.py)
 
 **Section sources**
-- [markdown_link_image_to_base64.py](file://contributors/yinzeyuan/markdown_link_image_to_base64.py#L1-L45)
-- [check_local_dir_image_link_markdown.py](file://contributors/yinzeyuan/check_local_dir_image_link_markdown.py#L1-L63)
+- [markdown_link_image_to_base64.py](file://office/api/markdown.py)
+- [check_local_dir_image_link_markdown.py](file://office/api/markdown.py)
 
 ## Dependency Analysis
 - Internal dependency:
@@ -195,16 +195,16 @@ H --> I["Append data URL entry at end"]
 graph TB
 M["office/api/markdown.py"] --> P["pomarkdown (external)"]
 T["tests/test_code/test_markdown.py"] --> M
-U1["contributors/yinzeyuan/markdown_link_image_to_base64.py"] --> MD["Markdown output"]
-U2["contributors/yinzeyuan/check_local_dir_image_link_markdown.py"] --> MD
+U1["office/api/markdown.py"] --> MD["Markdown output"]
+U2["office/api/markdown.py"] --> MD
 C["office/compatibility.py"] --> M
 ```
 
 **Diagram sources**
 - [markdown.py](file://office/api/markdown.py#L1-L21)
 - [test_markdown.py](file://tests/test_code/test_markdown.py#L1-L22)
-- [markdown_link_image_to_base64.py](file://contributors/yinzeyuan/markdown_link_image_to_base64.py#L1-L45)
-- [check_local_dir_image_link_markdown.py](file://contributors/yinzeyuan/check_local_dir_image_link_markdown.py#L1-L63)
+- [markdown_link_image_to_base64.py](file://office/api/markdown.py)
+- [check_local_dir_image_link_markdown.py](file://office/api/markdown.py)
 - [compatibility.py](file://office/compatibility.py#L40-L72)
 
 **Section sources**
@@ -234,11 +234,11 @@ C["office/compatibility.py"] --> M
 
 **Section sources**
 - [Excel转Markdown.py](file://examples/pomarkdown/Excel转Markdown.py#L45-L66)
-- [check_local_dir_image_link_markdown.py](file://contributors/yinzeyuan/check_local_dir_image_link_markdown.py#L1-L63)
-- [markdown_link_image_to_base64.py](file://contributors/yinzeyuan/markdown_link_image_to_base64.py#L1-L45)
+- [check_local_dir_image_link_markdown.py](file://office/api/markdown.py)
+- [markdown_link_image_to_base64.py](file://office/api/markdown.py)
 
 ## Conclusion
-The Markdown API in python-office exposes a simple, reliable interface for converting Excel spreadsheets to Markdown via pomarkdown. The example and tests demonstrate straightforward usage, while the contributor utilities provide practical solutions for image embedding and path validation. For advanced Markdown formatting or renderer-specific features, leverage the provided utilities and validate output against your target Markdown engine.
+The Markdown API in python-office exposes a simple, reliable interface for converting Excel spreadsheets to Markdown via pomarkdown. The example and tests demonstrate straightforward usage, while the helper utilities provide practical solutions for image embedding and path validation. For advanced Markdown formatting or renderer-specific features, leverage the provided utilities and validate output against your target Markdown engine.
 
 [No sources needed since this section summarizes without analyzing specific files]
 
