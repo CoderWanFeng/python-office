@@ -1,7 +1,7 @@
 <p align="right">
   <a href="./README-CN.md">中文</a> ·
   <a href="https://www.python4office.cn/python-office/profile/">中文文档</a> ·
-  <a href="./wiki/README.md">Wiki</a> ·
+  <a href="./.qoder/repowiki/README.md">Wiki</a> ·
   <b>English</b>
 </p>
 
@@ -340,7 +340,7 @@ Feel free to submit requests in [Issues](https://github.com/CoderWanFeng/python-
 
 python-office is a standard open-source project: accepted contributions are reviewed and merged into the main codebase, and shipped with `pip install python-office`. The legacy `contributors/` personal-folder workflow has been removed (useful code there has been merged into the official modules). Please do **not** submit code into a personal folder — such PRs are not merged and are not packaged.
 
-Full documentation lives in the single public Wiki at [wiki/README.md](./wiki/README.md); a step-by-step contribution guide is also available at [wiki/zh/content/贡献指南.md](./wiki/zh/content/贡献指南.md).
+Full documentation lives in the Qoder-generated RepoWiki at [.qoder/repowiki/README.md](./.qoder/repowiki/README.md); a step-by-step contribution guide is also available at [.qoder/repowiki/zh/content/贡献指南.md](./.qoder/repowiki/zh/content/贡献指南.md).
 
 ### Step 1: Start from a valid Issue
 

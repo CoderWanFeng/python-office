@@ -22,8 +22,9 @@ tests/test_files/
 
 .workbuddy
 
-# Qoder IDE 本地缓存
-.qoder/
+# Qoder IDE 本地缓存（仅提交 Qoder 生成的 repowiki）
+.qoder/*
+!.qoder/repowiki/
 
 # Python env & test cache
 .venv/
