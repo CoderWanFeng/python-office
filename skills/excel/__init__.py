@@ -15,6 +15,7 @@ from .excel2csv import excel2csv
 from .excel_find_replace import excel_find_replace
 from .excel_filter import excel_filter
 from .excel_sort import excel_sort
+from .excel2word import excel2word
 
 __all__ = [
     'fake2excel',
@@ -32,4 +33,5 @@ __all__ = [
     'excel_find_replace',
     'excel_filter',
     'excel_sort',
+    'excel2word',
 ]

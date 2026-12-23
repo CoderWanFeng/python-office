@@ -34,6 +34,7 @@ FALLBACK_SKILLS = (
     ("skills.excel.excel_column_stats", "excel_column_stats"),
     ("skills.excel.excel2json", "excel2json"),
     ("skills.excel.excel2csv", "excel2csv"),
+    ("skills.excel.excel2word", "excel2word"),
 )
 
 _REAL_IMPORT = builtins.__import__
