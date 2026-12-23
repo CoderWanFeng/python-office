@@ -9,4 +9,5 @@ scope:
     - office/api/markdown.py
 source_files: []
 depends_on: []
-related_to: []
+related_to:
+    - path: gui

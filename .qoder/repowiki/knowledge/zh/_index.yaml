@@ -3,7 +3,7 @@ schema_version: 1
 locale: zh-CN
 branch: develop
 nodes_managed: true
-exported_at: "2026-12-23T13:32:24Z"
+exported_at: "2026-12-23T13:34:20Z"
 modules:
     "":
         dir_name: python-office 办公自动化仓库根
@@ -33,7 +33,8 @@ modules:
         source_files: []
         children: []
         depends_on: []
-        related_to: []
+        related_to:
+            - path: office/api
     gui:
         dir_name: 桌面 GUI 应用集合（PDF转Word 与 qtpy Gallery）
         title: 桌面 GUI 应用集合（PDF转Word 与 qtpy Gallery）
@@ -42,7 +43,8 @@ modules:
         source_files: []
         children: []
         depends_on: []
-        related_to: []
+        related_to:
+            - path: office/api/document_processing
     office:
         dir_name: python-office 办公自动化包
         title: python-office 办公自动化包
@@ -68,7 +70,11 @@ modules:
             - office/api/media_handling
             - office/api/utilities
         depends_on: []
-        related_to: []
+        related_to:
+            - path: examples
+            - path: office/cli
+            - path: office/lib/shared_utils
+            - path: tests
     office/api/communication:
         dir_name: 对外通信渠道封装（邮件_微信_网页）
         title: 对外通信渠道封装（邮件/微信/网页）
@@ -92,7 +98,8 @@ modules:
         source_files: []
         children: []
         depends_on: []
-        related_to: []
+        related_to:
+            - path: gui
     office/api/media_handling:
         dir_name: 媒体处理 API 门面（图像_视频_OCR）
         title: 媒体处理 API 门面（图像/视频/OCR）
@@ -103,7 +110,8 @@ modules:
         source_files: []
         children: []
         depends_on: []
-        related_to: []
+        related_to:
+            - path: skills/media_manipulation
     office/api/utilities:
         dir_name: 办公 API 工具与文件_金融计算层
         title: 办公 API 工具与文件/金融计算层
@@ -114,7 +122,8 @@ modules:
         source_files: []
         children: []
         depends_on: []
-        related_to: []
+        related_to:
+            - path: skills/data_processing
     office/cli:
         dir_name: po 命令行接口（CLI）
         title: po 命令行接口（CLI）
@@ -123,7 +132,10 @@ modules:
         source_files: []
         children: []
         depends_on: []
-        related_to: []
+        related_to:
+            - path: office/api
+            - path: office/core
+            - path: tests
     office/core:
         dir_name: office 包入口与核心类型定义
         title: office 包入口与核心类型定义
@@ -134,7 +146,8 @@ modules:
         source_files: []
         children: []
         depends_on: []
-        related_to: []
+        related_to:
+            - path: office/cli
     office/lib:
         dir_name: office_lib 办公自动化工具库聚合
         title: office/lib 办公自动化工具库聚合
@@ -155,7 +168,8 @@ modules:
         source_files: []
         children: []
         depends_on: []
-        related_to: []
+        related_to:
+            - path: skills/document_conversion
     office/lib/image:
         dir_name: 图片处理工具库（水印_背景消除_二维码解析）
         title: 图片处理工具库（水印/背景消除/二维码解析）
@@ -164,7 +178,8 @@ modules:
         source_files: []
         children: []
         depends_on: []
-        related_to: []
+        related_to:
+            - path: tests
     office/lib/shared_utils:
         dir_name: 办公自动化共享工具库
         title: 办公自动化共享工具库
@@ -177,7 +192,8 @@ modules:
         source_files: []
         children: []
         depends_on: []
-        related_to: []
+        related_to:
+            - path: office/api
     skills:
         dir_name: python-office Skills 技能包聚合层
         title: python-office Skills 技能包聚合层
@@ -213,7 +229,8 @@ modules:
         source_files: []
         children: []
         depends_on: []
-        related_to: []
+        related_to:
+            - path: office/api/utilities
     skills/document_conversion:
         dir_name: 文档转换 Skills 集合（Excel_Word_PDF_PPT）
         title: 文档转换 Skills 集合（Excel/Word/PDF/PPT）
@@ -225,7 +242,8 @@ modules:
         source_files: []
         children: []
         depends_on: []
-        related_to: []
+        related_to:
+            - path: office/lib/excel
     skills/media_manipulation:
         dir_name: 媒体处理 Skills 门面层（图像_视频_OCR）
         title: 媒体处理 Skills 门面层（图像/视频/OCR）
@@ -236,7 +254,8 @@ modules:
         source_files: []
         children: []
         depends_on: []
-        related_to: []
+        related_to:
+            - path: office/api/media_handling
     tests:
         dir_name: python-office 测试套件
         title: python-office 测试套件
@@ -245,4 +264,7 @@ modules:
         source_files: []
         children: []
         depends_on: []
-        related_to: []
+        related_to:
+            - path: office/api
+            - path: office/cli
+            - path: office/lib/image

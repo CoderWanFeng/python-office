@@ -7,4 +7,5 @@ scope:
     - skills/ocr/
 source_files: []
 depends_on: []
-related_to: []
+related_to:
+    - path: office/api/media_handling

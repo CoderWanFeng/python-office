@@ -5,4 +5,5 @@ scope:
     - office/lib/excel/
 source_files: []
 depends_on: []
-related_to: []
+related_to:
+    - path: skills/document_conversion

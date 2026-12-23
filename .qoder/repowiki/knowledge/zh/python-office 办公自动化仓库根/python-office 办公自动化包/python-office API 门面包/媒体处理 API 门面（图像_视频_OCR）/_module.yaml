@@ -7,4 +7,5 @@ scope:
     - office/api/ocr.py
 source_files: []
 depends_on: []
-related_to: []
+related_to:
+    - path: skills/media_manipulation

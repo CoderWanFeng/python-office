@@ -5,4 +5,7 @@ scope:
     - office/cli/
 source_files: []
 depends_on: []
-related_to: []
+related_to:
+    - path: office/api
+    - path: office/core
+    - path: tests
