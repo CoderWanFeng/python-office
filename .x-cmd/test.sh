@@ -206,21 +206,21 @@ fi
 
 # deterministic error path: stub mode raises via fixture; real mode feeds a
 # nonexistent file to merge2pdf (popdf must raise, not silently succeed)
-JERR=$WORK/jerr.json
+JOUT=$WORK/jerr.json
 if [ "$MODE" = stub ]; then
-    po --json tools url2ip example.com >/dev/null 2>"$JERR"; RC=$?
+    po --json tools url2ip example.com >"$JOUT" 2>/dev/null; RC=$?
 else
-    (cd "$WORK" && po --json pdf merge2pdf does-not-exist.pdf >/dev/null 2>"$JERR"); RC=$?
+    (cd "$WORK" && po --json pdf merge2pdf does-not-exist.pdf >"$JOUT" 2>/dev/null); RC=$?
 fi
-JERR_LAST=$(tail -n 1 "$JERR")   # 末行为 JSON；前面可能有库的导入期告警
+JOUT_LAST=$(tail -n 1 "$JOUT")   # 末行为 JSON；前面可能有库的导入期告警
 if [ "$RC" = 1 ] && "$PY" -c '
 import json, sys
 d = json.loads(sys.argv[1])
 assert d["ok"] is False and d["error"], d
-' "$JERR_LAST"; then
-    result ok "--json error path: exit 1, stderr JSON ok=false (last line)"
+' "$JOUT_LAST"; then
+    result ok "--json error path: exit 1, stdout JSON ok=false (last line)"
 else
-    result not-ok "--json error path (rc=$RC): $(cat "$JERR")"
+    result not-ok "--json error path (rc=$RC): $(cat "$JOUT")"
 fi
 
 # --- 5. real file transforms (real mode only) --------------------------------------
