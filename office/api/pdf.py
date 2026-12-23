@@ -54,7 +54,8 @@ def pdf2docx(input_file=None, output_file=None, input_path=None, output_path=Non
 
     Args:
         input_file (str): path to the PDF file / PDF文件路径
-        output_path (str, optional): output path for Word file / 输出Word文件路径。Default / 默认: current directory / 当前目录
+        input_path (str, optional): directory of PDF files for batch conversion / 批量转换的PDF目录
+        output_path (str, optional): output path for Word file / 输出Word文件路径或目录。Default / 默认: 与输入同目录
         file_path (str, optional): [已弃用] 请使用 input_file 参数代替 / [Deprecated] Use input_file instead
 
     Returns:
@@ -87,8 +88,9 @@ def pdf2docx(input_file=None, output_file=None, input_path=None, output_path=Non
         # 仅传入 input_file 时（如 `po pdf pdf2docx a.pdf`），默认输出到同目录同名 .docx
         output_file = str(Path(input_file).with_suffix(".docx"))
         popdf.pdf2docx(input_file=input_file, output_file=output_file)
-    elif input_path is not None and output_path is not None:
-        popdf.pdf2docx(input_path=input_path, output_path=output_path)
+    elif input_path is not None:
+        # 批量转换：未指定输出目录时与单文件保持一致，输出到输入目录
+        popdf.pdf2docx(input_path=input_path, output_path=output_path or input_path)
 
 
 def pdf2imgs(input_file=None, output_file=None, merge=False, pdf_path=None, out_dir=None):
@@ -126,7 +128,11 @@ def pdf2imgs(input_file=None, output_file=None, merge=False, pdf_path=None, out_
         if output_file is None:
             output_file = out_dir
 
-    popdf.pdf2imgs(input_file=input_file, output_path=output_file, merge=merge)
+    if output_file is None:
+        # popdf 的 output_file 非合并模式按目录处理、合并模式按文件处理
+        output_file = './pdf2imgs.png' if merge else './'
+
+    popdf.pdf2imgs(input_file=input_file, output_file=output_file, merge=merge)
 
 
 def txt2pdf(input_file=None, output_file=None):

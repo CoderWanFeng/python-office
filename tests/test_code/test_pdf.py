@@ -3,6 +3,8 @@
 该模块包含对python-office库中PDF相关功能的单元测试。
 """
 
+import os
+import tempfile
 import unittest
 
 from office.api.pdf import *
@@ -19,6 +21,15 @@ class TestPDF(unittest.TestCase):
     def setUpClass(cls):
         cls.INPUT_PDF = '../test_files/pdf/程序员晚枫.pdf'
 
+    @staticmethod
+    def _make_pdf(path):
+        import pymupdf
+        doc = pymupdf.open()
+        page = doc.new_page()
+        page.insert_text((72, 72), 'python-office')
+        doc.save(path)
+        doc.close()
+
     def test_add_watermark(self):
         stub_stdin(self, f'{self.INPUT_PDF}\npython-office\n')  # 依次输入
         add_watermark()
@@ -33,6 +44,26 @@ class TestPDF(unittest.TestCase):
         pdf2imgs(
             input_file=self.INPUT_PDF,
             output_file='../test_files/pdf/test_pdf2imgs')
+
+    def test_pdf2imgs_output_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pdf_file = os.path.join(tmp, 'sample.pdf')
+            self._make_pdf(pdf_file)
+            out_dir = os.path.join(tmp, 'imgs')
+            pdf2imgs(input_file=pdf_file, output_file=out_dir)
+            self.assertTrue(os.listdir(out_dir))
+
+    def test_pdf2imgs_default_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pdf_file = os.path.join(tmp, 'sample.pdf')
+            self._make_pdf(pdf_file)
+            cwd = os.getcwd()
+            os.chdir(tmp)
+            try:
+                pdf2imgs(input_file=pdf_file)
+            finally:
+                os.chdir(cwd)
+            self.assertTrue([f for f in os.listdir(tmp) if f.endswith('.jpg')])
 
     # def test_file2pdf(self):
     #     file2pdf(
@@ -51,6 +82,13 @@ class TestPDF(unittest.TestCase):
             input_path=r'../test_files/pdf/',
             output_path=r'../test_files/pdf/test_pdf2docx_path/'
         )
+
+    def test_pdf2docx_path_default_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pdf_file = os.path.join(tmp, 'sample.pdf')
+            self._make_pdf(pdf_file)
+            pdf2docx(input_path=tmp)
+            self.assertTrue(os.path.exists(os.path.join(tmp, 'sample.docx')))
 
     def test_merge2pdf(self):
         merge2pdf(
