@@ -46,7 +46,8 @@ def t0(buy_price: float, sale_price: float, shares: int, w_rate: float = 2.5 / 1
 
     sale_tax = sale_money * Decimal(str(stamp_tax))
     stock_returns = sale_money - buy_money - base_rate - sale_rate - sale_tax
-    return stock_returns
+    # 函数签名与文档声明的返回类型是 float；Decimal 会让 CLI 的 --json 输出变成字符串
+    return float(stock_returns)
 
 
 if __name__ == '__main__':

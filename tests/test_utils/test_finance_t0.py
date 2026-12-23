@@ -31,3 +31,11 @@ def test_t0_respects_custom_commission_rate():
 
     # 77000 - 70000 - 70000*0.0001 - 77000*0.0001 - 77000*0.001
     assert float(result) == pytest.approx(6908.3)
+
+
+def test_t0_returns_float():
+    """返回类型应与签名和文档一致为 float，保证 --json 输出为数字而非字符串。"""
+    result = t0(buy_price=11.99, sale_price=12.26, shares=700)
+
+    assert isinstance(result, float)
+    assert result == pytest.approx(170.418)

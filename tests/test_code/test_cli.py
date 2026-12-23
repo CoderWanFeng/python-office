@@ -312,3 +312,19 @@ def test_emit_result_json_mode_always_one_line(capsys):
 def test_emit_error_returns_nonzero(capsys):
     assert output.emit_error("bad thing", as_json=False) == 1
     assert "po: error: bad thing" in capsys.readouterr().err
+
+
+def test_dispatch_finance_t0_json_result_is_number(capsys):
+    code = main(["--json", "finance", "t0", "11.99", "12.26", "700"])
+    assert code == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert isinstance(payload["result"], float)
+    assert payload["result"] == pytest.approx(170.418)
+
+
+def test_dispatch_decode_qrcode_prints_result_once(capsys):
+    with mock.patch("office.lib.image.qrcode_service.decode_qrcode",
+                    return_value="decoded-text"):
+        code = main(["image", "decode_qrcode", "qr.png"])
+    assert code == 0
+    assert capsys.readouterr().out == "decoded-text\n"
