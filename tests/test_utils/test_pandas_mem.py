@@ -24,7 +24,8 @@ def test_date_column_name_is_preserved():
 
     result = reduce_pandas_mem_usage(df)
 
-    assert str(result["date"].dtype) == "object"
+    # pandas 2.x 字符串列 dtype 为 object，pandas 3.x 为 str
+    assert str(result["date"].dtype) in ("object", "str")
 
 
 def test_integer_column_is_downcast():

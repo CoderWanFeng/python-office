@@ -1,4 +1,5 @@
 import numpy as np
+import pandas as pd
 
 
 def reduce_pandas_mem_usage(df) -> object:
@@ -16,7 +17,7 @@ def reduce_pandas_mem_usage(df) -> object:
     for col in df.columns:
         col_type = df[col].dtype
 
-        if col_type != object:
+        if pd.api.types.is_numeric_dtype(col_type):
             c_min = df[col].min()
             c_max = df[col].max()
             if str(col_type)[:3] == 'int':
@@ -28,7 +29,7 @@ def reduce_pandas_mem_usage(df) -> object:
                     df[col] = df[col].astype(np.int32)
                 elif c_min > np.iinfo(np.int64).min and c_max < np.iinfo(np.int64).max:
                     df[col] = df[col].astype(np.int64)
-        else:
+        elif pd.api.types.is_string_dtype(col_type):
             if 'date' in str(col).lower():
                 pass
             else:
