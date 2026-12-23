@@ -115,7 +115,8 @@ def test_registry_covers_core_modules():
         "word", "ppt", "video",
     }
     total = sum(len(m["commands"]) for m in commands.MODULES.values())
-    assert total == 60  # 42 (first wave) + 5 (word) + 3 (ppt) + 10 (video)
+    assert total == 71  # 42 (first wave) + 5 (word) + 3 (ppt) + 10 (video)
+    # + 11 (excel 8, word 2, file 1)
 
 
 def test_registry_core_modules_are_cross_platform():
@@ -130,7 +131,22 @@ def test_registry_word_is_windows_only():
     assert word["platforms"] == ["win32"]
     assert set(word["commands"]) == {
         "docx2pdf", "merge4docx", "doc2docx", "docx2doc", "docx4imgs",
+        "docx_replace", "docx_batch_replace",
     }
+
+
+def test_registry_excel_covers_workbook_toolkit():
+    excel = commands.MODULES["excel"]
+    assert set(excel["commands"]) == {
+        "fake2excel", "merge2excel", "sheet2excel", "merge2sheet",
+        "find_excel_data", "split_excel_by_column", "excel2pdf",
+        "excel2csv", "excel2json", "excel_column_stats", "excel_dedupe",
+        "excel_diff", "excel_find_replace", "excel_sort", "excel2word",
+    }
+
+
+def test_registry_file_covers_batch_rename():
+    assert "batch_rename_by_excel" in commands.MODULES["file"]["commands"]
 
 
 def test_registry_ppt_is_windows_only():
@@ -247,6 +263,59 @@ def test_parse_merge4ppt_defaults():
     assert args.input_path == "slides_dir"
     assert args.output_path == "./"
     assert args.output_name == "merge4ppt.pptx"
+
+
+def test_parse_excel_export_defaults():
+    csv = build_parser().parse_args(["excel", "excel2csv", "book.xlsx"])
+    assert csv.excel_path == "book.xlsx"
+    assert (csv.encoding, csv.delimiter) == ("utf-8-sig", ",")
+    assert (csv.output_dir, csv.sheet_name) == (None, None)
+
+    js = build_parser().parse_args(["excel", "excel2json", "book.xlsx"])
+    assert (js.orient, js.indent, js.ensure_ascii) == ("records", 2, False)
+
+    with pytest.raises(SystemExit):
+        build_parser().parse_args(
+            ["excel", "excel2json", "book.xlsx", "--orient", "x"])
+
+
+def test_parse_excel_dedupe_and_sort_columns():
+    args = build_parser().parse_args(
+        ["excel", "excel_dedupe", "book.xlsx", "--key-columns", "姓名", "手机号"])
+    assert args.key_columns == ["姓名", "手机号"]
+    assert args.keep == "first" and args.case_sensitive is True
+
+    args = build_parser().parse_args(
+        ["excel", "excel_sort", "book.xlsx", "--sort-columns", "部门", "入职日期",
+         "--ascending", "false"])
+    assert args.sort_columns == ["部门", "入职日期"]
+    assert args.ascending is False
+    with pytest.raises(SystemExit):
+        build_parser().parse_args(["excel", "excel_sort", "book.xlsx"])
+
+
+def test_parse_word_replace_commands():
+    single = build_parser().parse_args(
+        ["word", "docx_replace", "a.docx", "旧", "新"])
+    assert (single.input_file, single.old_text, single.new_text) == ("a.docx", "旧", "新")
+    assert (single.include_headers, single.include_footers) == (True, True)
+
+    batch = build_parser().parse_args(
+        ["word", "docx_batch_replace", "docs", "旧", "新",
+         "--output-dir", "out", "--recursive", "false"])
+    assert (batch.input_path, batch.output_dir) == ("docs", "out")
+    assert batch.recursive is False
+
+
+def test_parse_file_batch_rename_by_excel():
+    args = build_parser().parse_args(
+        ["file", "batch_rename_by_excel", "names.xlsx", "photos"])
+    assert (args.excel_path, args.folder_path) == ("names.xlsx", "photos")
+    assert (args.old_name_column, args.new_name_column) == ("原文件名", "新文件名")
+    assert args.dry_run is False
+    assert build_parser().parse_args(
+        ["file", "batch_rename_by_excel", "names.xlsx", "photos", "--dry-run"]
+    ).dry_run is True
 
 
 def test_parse_video_txt2mp3_defaults_and_bool():
@@ -456,6 +525,70 @@ def test_dispatch_decode_qrcode_prints_result_once(capsys):
         code = main(["image", "decode_qrcode", "qr.png"])
     assert code == 0
     assert capsys.readouterr().out == "decoded-text\n"
+
+
+def test_dispatch_excel_sort_delegates(capsys):
+    calls = []
+
+    def fake_sort(excel_path, sort_columns, ascending=True, sheet_name=None,
+                  output_path=None, preview_limit=10):
+        calls.append((excel_path, sort_columns, ascending))
+
+    with mock.patch("office.api.excel.excel_sort", new=fake_sort):
+        code = main(["excel", "excel_sort", "book.xlsx",
+                     "--sort-columns", "部门", "入职日期", "--ascending", "false"])
+    assert code == 0
+    assert calls == [("book.xlsx", ["部门", "入职日期"], False)]
+    assert capsys.readouterr().out == ""
+
+
+def test_dispatch_excel_column_stats_prints_json_in_text_mode(capsys):
+    stats = {"sheet": "Sheet1", "row_count": 2, "fill_rate": 1.0}
+
+    def fake_stats(excel_path, sheet_name=None, top_n=5):
+        return stats
+
+    with mock.patch("office.api.excel.excel_column_stats", new=fake_stats):
+        code = main(["excel", "excel_column_stats", "book.xlsx", "--top-n", "3"])
+    assert code == 0
+    assert json.loads(capsys.readouterr().out) == stats
+
+
+def test_dispatch_docx_batch_replace_delegates(capsys):
+    calls = []
+
+    def fake_batch(input_path, old_text, new_text=None, output_dir=None,
+                   recursive=True, include_headers=True, include_footers=True):
+        calls.append((input_path, old_text, new_text, recursive))
+
+    with mock.patch("office.api.word.docx_batch_replace", new=fake_batch):
+        code = main(["word", "docx_batch_replace", "docs", "旧", "新",
+                     "--recursive", "false"])
+    assert code == 0
+    assert calls == [("docs", "旧", "新", False)]
+    assert capsys.readouterr().out == ""
+
+
+def test_dispatch_batch_rename_by_excel_delegates(capsys):
+    calls = []
+
+    def fake_rename(excel_path, folder_path, old_name_column="原文件名",
+                    new_name_column="新文件名", sheet_name=None, dry_run=False):
+        calls.append((excel_path, folder_path, dry_run))
+
+    with mock.patch("office.api.file.batch_rename_by_excel", new=fake_rename):
+        code = main(["file", "batch_rename_by_excel", "names.xlsx", "photos",
+                     "--dry-run"])
+    assert code == 0
+    assert calls == [("names.xlsx", "photos", True)]
+    assert capsys.readouterr().out == ""
+
+
+def test_emit_result_renders_mapping_and_list_as_json(capsys):
+    output.emit_result({"ok": 1, "items": [1, 2]}, as_json=False)
+    assert json.loads(capsys.readouterr().out) == {"ok": 1, "items": [1, 2]}
+    output.emit_result(["a", "b"], as_json=False)
+    assert json.loads(capsys.readouterr().out) == ["a", "b"]
 
 
 def test_emit_error_text_mode_writes_only_stderr(capsys):

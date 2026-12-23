@@ -30,6 +30,8 @@ def emit_result(result, as_json=False, stream=None):
     if as_json:
         print(json.dumps({"ok": True, "result": _jsonable(result)}, ensure_ascii=False),
               file=stream)
+    elif isinstance(result, (dict, list, tuple)):
+        print(json.dumps(_jsonable(result), ensure_ascii=False, indent=2), file=stream)
     elif result is not None:
         print(result, file=stream)
 
