@@ -127,7 +127,9 @@ def batch_rename_by_excel(
             if not source_exists:
                 missing.append(old_name)
                 continue
-            if target_exists:
+            # 目标已存在才算冲突；仅改大小写的改名在大小写不敏感的文件系统上
+            # 会命中「目标已存在」，但那就是源文件本身，应放行。
+            if target_exists and not _same_file(source, target):
                 conflicts.append(old_name)
                 continue
 
@@ -148,6 +150,25 @@ def batch_rename_by_excel(
         }
     finally:
         workbook.close()
+
+
+def _same_file(first: str, second: str) -> bool:
+    """判断两个路径是否指向同一个文件。
+
+    Windows / macOS 默认大小写不敏感，只改大小写的改名会让目标「已存在」，
+    但它其实就是源文件本身，不应判为冲突。
+
+    Args:
+        first (str): 源文件路径。
+        second (str): 目标文件路径。
+
+    Returns:
+        bool: 指向同一个文件返回 True。
+    """
+    try:
+        return os.path.samefile(first, second)
+    except OSError:
+        return False
 
 
 def _cell_text(row, index: int) -> str:

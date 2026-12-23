@@ -6,6 +6,7 @@
 """
 
 import os
+import platform
 from pathlib import Path
 import tempfile
 import unittest
@@ -120,6 +121,16 @@ class TestBatchRenameByExcel(unittest.TestCase):
         self.assertEqual(result["renamed"], [])
         self.assertEqual(result["conflicts"], ["a.txt"])
         self.assertEqual((self.folder / "b.txt").read_text(encoding="utf-8"), "x")
+
+    @unittest.skipUnless(platform.system() in ("Windows", "Darwin"), "需要大小写不敏感的文件系统")
+    def test_case_only_rename_is_not_a_conflict(self):
+        self._touch("a.txt")
+        excel = _make_excel(self.tmp / "map.xlsx", [("a.txt", "A.txt")])
+
+        result = batch_rename_by_excel(str(excel), str(self.folder))
+
+        self.assertEqual(result["renamed"], [("a.txt", "A.txt")])
+        self.assertEqual(result["conflicts"], [])
 
     def test_blank_and_identical_rows_are_skipped(self):
         self._touch("a.txt")
