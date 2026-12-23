@@ -195,3 +195,29 @@ def get_files(path: str, name: str = '', suffix: str = None, sub: bool = False, 
         list: list of file paths / 文件路径列表
     """
     return pofile.get_files(path=path, name=name, suffix=suffix, sub=sub, level=level)
+
+
+# 由社区贡献并已合并进正式代码，实现位于 office/lib/file/。
+def batch_rename_by_excel(excel_path: str, folder_path: str,
+                          old_name_column: str = '原文件名',
+                          new_name_column: str = '新文件名',
+                          sheet_name: str = None, dry_run: bool = False) -> dict:
+    """Batch rename files according to an old-to-new filename mapping in Excel.
+
+    按 Excel 中记录的新旧文件名映射，批量重命名目录下的文件。
+
+    Args:
+        excel_path (str): Excel file with the rename mapping / 记录改名映射的 Excel 文件
+        folder_path (str): directory containing files to rename / 待重命名文件目录
+        old_name_column (str, optional): column of original file names / 原文件名列名
+        new_name_column (str, optional): column of new file names / 新文件名列名
+        sheet_name (str, optional): worksheet name / 工作表名称
+        dry_run (bool, optional): preview only without renaming / 是否只预览
+
+    Returns:
+        dict: renamed / skipped / missing / conflicts records / 执行结果
+    """
+    from office.lib.file.batch_rename_by_excel import batch_rename_by_excel as _impl
+    return _impl(excel_path=excel_path, folder_path=folder_path,
+                 old_name_column=old_name_column, new_name_column=new_name_column,
+                 sheet_name=sheet_name, dry_run=dry_run)

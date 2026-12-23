@@ -69,4 +69,4 @@ result = excel2word('季度数据.xlsx',
 
 ## 原始函数
 
-`contributors/Levango7/excel2word.py`
+`office/lib/excel/excel2word.py`

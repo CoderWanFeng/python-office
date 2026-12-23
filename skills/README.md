@@ -61,6 +61,15 @@ fe(rows=10, columns=['name', 'phone'])
 | `find_excel_data` | 搜索 Excel 中指定内容 | `office/skills/excel/find_excel_data/` |
 | `split_excel_by_column` | 按指定列拆分 Excel | `office/skills/excel/split_excel_by_column/` |
 | `excel2pdf` | Excel 转 PDF | `office/skills/excel/excel2pdf/` |
+| `excel_diff` | 比对两份 Excel 的差异 | `skills/excel/excel_diff/` |
+| `excel_dedupe` | 按指定列给 Excel 去重 | `skills/excel/excel_dedupe/` |
+| `excel_column_stats` | 统计 Excel 每一列的数据画像 | `skills/excel/excel_column_stats/` |
+| `excel2json` | Excel 工作表转 JSON | `skills/excel/excel2json/` |
+| `excel2csv` | Excel 工作表转 CSV | `skills/excel/excel2csv/` |
+| `excel_find_replace` | Excel 单元格查找替换 | `skills/excel/excel_find_replace/` |
+| `excel_filter` | 按条件筛选 Excel 数据行 | `skills/excel/excel_filter/` |
+| `excel_sort` | 按列给 Excel 数据行排序 | `skills/excel/excel_sort/` |
+| `excel2word` | Excel 工作表转 Word 表格 | `skills/excel/excel2word/` |
 
 调用示例：
 ```python
@@ -83,6 +92,7 @@ fake2excel(columns=['name', 'phone'], rows=100, path='./test.xlsx')
 | `search_specify_type_file` | 搜索指定类型文件 | `office/skills/file/search_specify_type_file/` |
 | `group_by_name` | 按名称分组整理文件 | `office/skills/file/group_by_name/` |
 | `get_files` | 搜索指定类型文件并返回列表 | `office/skills/file/get_files/` |
+| `batch_rename_by_excel` | 按 Excel 映射批量重命名文件 | `skills/file/batch_rename_by_excel/` |
 
 调用示例：
 ```python
@@ -243,6 +253,7 @@ url2ebook(url='https://www.python-office.com', tile='Python-Office自动化办�
 | `doc2docx` | Doc 转 Docx | `office/skills/word/doc2docx/` |
 | `docx2doc` | Docx 转 Doc | `office/skills/word/docx2doc/` |
 | `docx4imgs` | 从 Word 提取图片 | `office/skills/word/docx4imgs/` |
+| `docx_replace` | Word 文档查找替换（保留格式） | `skills/word/docx_replace/` |
 
 ---
 
@@ -274,9 +285,9 @@ office/skills/<category>/<skill_name>/
 
 ## 统计
 
-- 总计：**81 个 Skill**，涵盖 14 个分类
+- 总计：**86 个 Skill**，涵盖 14 个分类
 - 各分类 Skill 数量：
-  - Excel：12
+  - Excel：16
   - File：10
   - Finance：1
   - Image：9
@@ -288,5 +299,5 @@ office/skills/<category>/<skill_name>/
   - Video：5
   - Web：1
   - WeChat：7
-  - Word：5
+  - Word：6
   - Ruiming：3

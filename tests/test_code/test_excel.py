@@ -32,10 +32,10 @@ class TestExcel(unittest.TestCase):
         self.assertTrue(is_chinese_chars_regex(get_content(test_file_name, 0, 0)))
 
     def test_split_excel_by_column(self):
-        test_origin_file_name = '../../contributors/bulabean/sedemo.xls'
+        test_origin_file_name = '../assets/excel/sedemo.xls'
         split_excel_by_column(filepath=test_origin_file_name,
                               column=6)
-        last_file_name = get_latest_file('../../contributors/bulabean')
+        last_file_name = get_latest_file('../assets/excel')
         res = get_filter_names(test_origin_file_name, 5)
         # 检查拆分后内容
         sheet_names = get_all_sheet_names(last_file_name)
@@ -65,7 +65,7 @@ class TestExcel(unittest.TestCase):
 
     def test_merge2excel(self):
         test_file_name = 'test_merge2excel.xlsx'
-        merge2excel(dir_path=r'../../contributors/bulabean', output_file=test_file_name)
+        merge2excel(dir_path=r'../assets/excel', output_file=test_file_name)
         # 检查文件是否存在
         self.assertTrue(file_exist(test_file_name))
         # 检查所有sheet名称
@@ -78,4 +78,4 @@ class TestExcel(unittest.TestCase):
         self.assertNotIn("sedemo_Split_2022-09-17_154536", get_all_sheet_names(test_file_name))
 
     def test_find_excel_data(self):
-        find_excel_data(search_key='程序员晚枫', target_dir=r'../../contributors/bulabean')
+        find_excel_data(search_key='程序员晚枫', target_dir=r'../assets/excel')

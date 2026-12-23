@@ -25,14 +25,11 @@ Excel 中的「原文件名 → 新文件名」映射，批量重命名指定目
 from skills.file.batch_rename_by_excel import batch_rename_by_excel
 ```
 
-实现代码位于贡献者目录，也可以直接引用：
+实现代码位于 `office/lib/file/batch_rename_by_excel.py`，也可以直接引用：
 
 ```python
-from contributors.my12yyds.batch_rename_by_excel import batch_rename_by_excel
+from office.lib.file.batch_rename_by_excel import batch_rename_by_excel
 ```
-
-> 注意：`contributors/` 不随 `pip install python-office` 一起发布，安装包环境中请直接
-> 复制 `contributors/my12yyds/batch_rename_by_excel.py` 到自己的项目里使用。
 
 ## 参数说明
 
@@ -88,4 +85,4 @@ print('目标已存在', result['conflicts'])
 
 ## 原始函数
 
-`contributors/my12yyds/batch_rename_by_excel.py::batch_rename_by_excel`
+`office/lib/file/batch_rename_by_excel.py::batch_rename_by_excel`

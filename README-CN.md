@@ -15,7 +15,7 @@
 <p align="center">
   <strong>🚀 一行代码，搞定办公自动化</strong>
   <br>
-  <em>81 个开箱即用的 Skills，覆盖 PDF、Word、Excel、PPT、邮件、微信、图片、视频等全场景</em>
+  <em>86 个开箱即用的 Skills，覆盖 PDF、Word、Excel、PPT、邮件、微信、图片、视频等全场景</em>
 </p>
 
 <p align="center">
@@ -59,11 +59,11 @@ import office  # 一行导入，所有功能立刻可用
 | | 功能 |
 |---|---|
 | 🎯 **一行代码** | 90% 的功能只需 `office.模块.方法()`，零学习成本 |
-| 🧩 **81 个 Skills** | 每个功能独立可调，按需使用，不冗余 |
+| 🧩 **86 个 Skills** | 每个功能独立可调，按需使用，不冗余 |
 | 🤖 **AI 友好** | 每个 Skill 都有 `SKILL.md` + YAML 描述，Codex/Claude/Cursor 可直接识别 |
 | 🌏 **中文优先** | 全中文文档、视频教程、微信答疑群 |
 | 🪶 **轻量灵活** | 不需要的功能可以不安装：`pip install popdf` / `poimage` / `poword` |
-| 🔄 **持续更新** | 持续维护中，81+ 功能仍在迭代 |
+| 🔄 **持续更新** | 持续维护中，86+ 功能仍在迭代 |
 | 📦 **一次安装** | `import office` 即引入全部能力；不想要也可单独 import |
 | 🛡️ **稳定可靠** | 已被数千个项目使用，Apache-2.0 开源 |
 
@@ -92,15 +92,15 @@ import office  # 一行导入，所有功能立刻可用
 | 第一次使用 | [📦 安装](#-安装) |
 | 看 5 个例子感受一下 | [🚀 Quick Start](#-quick-start5-行代码体验) |
 | 找具体功能 | [🛠️ 功能分类](#%EF%B8%8F-功能分类) 或 [`skills/README.md`](./skills/README.md) |
-| 了解 Skill 体系 | [✨ Skills 体系](#-skills-体系81-个开箱即用) |
+| 了解 Skill 体系 | [✨ Skills 体系](#-skills-体系86-个开箱即用) |
 | 加群提问 | [💬 联系作者](#-联系作者) |
 | 给项目贡献代码 | [🤝 贡献](#-贡献代码) |
 
 ---
 
-## 🧩 Skills 体系（81 个开箱即用）
+## 🧩 Skills 体系（86 个开箱即用）
 
-`python-office` 内置了一套 **Skill 体系**：把库里的 81 个方法封装成 81 个独立可调用的 Skill，每个 Skill 有自己的 `SKILL.md` 文档，可以单独 import，也可以整体使用。
+`python-office` 内置了一套 **Skill 体系**：把库里的 86 个方法封装成 86 个独立可调用的 Skill，每个 Skill 有自己的 `SKILL.md` 文档，可以单独 import，也可以整体使用。
 
 > 💡 **为什么是 Skill？** 借助 Skill，Codex、Claude、Cursor 等 AI 工具可以**自动识别**你的需求并调用对应功能。
 
@@ -314,7 +314,7 @@ python-office 适用于以下人群和场景：
 
 ## 🗺️ 路线图
 
-- [x] **v1.x**：81 个 Skill，覆盖办公自动化全场景
+- [x] **v1.x**：86 个 Skill，覆盖办公自动化全场景
 - [x] **Skills 体系**：每个功能可独立 AI 调用
 - [ ] **v2.0**：插件化架构，支持自定义 Skill
 - [ ] **Web GUI**：可视化操作界面
@@ -337,19 +337,52 @@ python-office 适用于以下人群和场景：
 
 ## 🤝 贡献代码
 
-python-office 欢迎任何人来添砖加瓦。建议提交的 PR 放在一个独立的文件夹下：
+python-office 是一个正式的开源项目，所有贡献在 Review 通过后都会合并进主干，随 `pip install python-office` 一起发布。原 `contributors/` 个人文件夹模式已移除（其中有用的代码已合并到正式模块），请不要再把代码提交到个人目录，这类提交不会被合入也不会随包发布。
 
-- 在 [contributors](./contributors/) 文件夹中，用自己的 GitHub 名字建一个文件夹；
-- 把自己的所有代码，都提交到这个自己的文件夹里；
-- **不要修改其它任何文件夹下的代码**；
-- 对现有代码有疑问，可以直接提 issue。
+### 第一步：先对应一个有效的 Issue
 
-### 代码风格
+- 每个 PR 都应关联一个有效的 [Issue](https://github.com/CoderWanFeng/python-office/issues)：Bug 修复对应可复现的问题，新功能对应明确的使用需求。
+- 提交前先搜索是否已有同类 Issue；没有的话请新建，并写清楚：
+  - **Bug**：python-office 版本、操作系统 / Python 版本、最小复现代码、完整报错信息、期望结果与实际结果。
+  - **新功能**：使用场景、期望的调用方式、输入输出示例。
+- 较大的改动（新增模块、调整公共接口、引入新依赖）请先在 Issue 中讨论方案，达成一致后再动手。
+- 与 python-office 代码本身无关的 Python 学习问题、个人练习，请勿提交 Issue 或 PR。
 
-1. **注释**：请为每个新函数的参数、返回值添加说明
-2. **格式**：只能格式化自己写的代码
-3. **测试**：单元测试可选，但强烈推荐
-4. **Skill**：新增方法时，建议同时在 `skills/<分类>/<方法名>/` 下加 Skill 封装
+### 第二步：在 `develop` 分支上开发
+
+1. Fork 本仓库并克隆到本地。
+2. 基于最新的 `develop` 分支创建开发分支：
+
+   ```bash
+   git checkout develop
+   git pull upstream develop
+   git checkout -b fix/xxx   # 修复 Bug 用 fix/，新增功能用 feat/
+   ```
+
+3. 直接修改正式目录，**不要新建个人贡献文件夹**：
+
+   | 目录 | 用途 |
+   |------|------|
+   | `office/api/` | 对外 API 入口，新增方法在此暴露 |
+   | `office/lib/` | 具体实现，按模块分类（`excel/`、`file/`、`word/` 等） |
+   | `skills/<分类>/<方法名>/` | 新增对外方法时同步补充 Skill 封装与 `SKILL.md` |
+   | `tests/test_code/` | 单元测试；测试数据放到 `tests/assets/` |
+
+4. 本地运行相关测试确认通过：
+
+   ```bash
+   python -m pytest tests/test_code/<你的测试文件>.py -q
+   ```
+
+5. 推送分支，向 **`develop`** 分支提交 PR（不是 `main`），在描述中关联 Issue（如 `Fixes #123`），并说明改动内容和验证方式。
+
+### 提交要求
+
+1. **一个 PR 只解决一个问题**：聚焦对应 Issue，不混入无关改动，不要格式化无关文件。
+2. **必须包含测试**：修 Bug 请补回归测试；新功能请覆盖正常流程和边界情况。
+3. **注释与文档**：新函数需说明参数、返回值和依赖；新增 Skill 需补 `SKILL.md`，并更新 `skills/README.md`。
+4. **保持兼容**：不破坏已有 API 的调用方式；新增可选依赖请在函数内部延迟导入。
+5. **CI 与 Review**：PR 通过自动化测试和 Review 后才会合入 `develop`。
 
 ### 贡献者 ✨
 

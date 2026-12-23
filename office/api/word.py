@@ -118,3 +118,52 @@ def docx4imgs(word_path, img_path):
     """
     poword = _load_poword()
     poword.docx4imgs(word_path=word_path, img_path=img_path)
+
+
+# 由社区贡献并已合并进正式代码，实现位于 office/lib/word/，只依赖 python-docx。
+def docx_replace(input_file: str, old_text, new_text=None, output_file: str = None,
+                 include_headers: bool = True, include_footers: bool = True) -> int:
+    """Find and replace text in a Word document while preserving formatting.
+
+    在单个 Word 文档中查找并替换文字，尽量保留原有格式，支持跨 run 替换。
+
+    Args:
+        input_file (str): input .docx file / 输入 .docx 文件路径
+        old_text (str | dict): text to find, or a dict of rules / 要查找的文字或规则字典
+        new_text (str, optional): replacement text / 替换后的文字
+        output_file (str, optional): output path, default modifies in place / 输出路径
+        include_headers (bool, optional): replace in headers / 是否替换页眉
+        include_footers (bool, optional): replace in footers / 是否替换页脚
+
+    Returns:
+        int: number of replacements / 替换次数
+    """
+    from office.lib.word.docx_replace import docx_replace as _impl
+    return _impl(input_file=input_file, old_text=old_text, new_text=new_text,
+                 output_file=output_file, include_headers=include_headers,
+                 include_footers=include_footers)
+
+
+def docx_batch_replace(input_path: str, old_text, new_text=None, output_dir: str = None,
+                       recursive: bool = True, include_headers: bool = True,
+                       include_footers: bool = True) -> dict:
+    """Find and replace text across a folder of Word documents.
+
+    批量在文件夹内的 Word 文档中查找并替换文字，尽量保留原有格式。
+
+    Args:
+        input_path (str): input folder or single .docx file / 输入文件夹或单个文件
+        old_text (str | dict): text to find, or a dict of rules / 要查找的文字或规则字典
+        new_text (str, optional): replacement text / 替换后的文字
+        output_dir (str, optional): output directory / 输出目录
+        recursive (bool, optional): process subdirectories / 是否处理子目录
+        include_headers (bool, optional): replace in headers / 是否替换页眉
+        include_footers (bool, optional): replace in footers / 是否替换页脚
+
+    Returns:
+        dict: batch result with per-file details / 包含逐文件明细的批量结果
+    """
+    from office.lib.word.docx_replace import docx_batch_replace as _impl
+    return _impl(input_path=input_path, old_text=old_text, new_text=new_text,
+                 output_dir=output_dir, recursive=recursive,
+                 include_headers=include_headers, include_footers=include_footers)

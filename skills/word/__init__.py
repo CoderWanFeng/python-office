@@ -5,6 +5,7 @@ from .merge4docx import merge4docx
 from .doc2docx import doc2docx
 from .docx2doc import docx2doc
 from .docx4imgs import docx4imgs
+from .docx_replace import docx_replace
 
 __all__ = [
     'docx2pdf',
@@ -12,4 +13,5 @@ __all__ = [
     'doc2docx',
     'docx2doc',
     'docx4imgs',
+    'docx_replace',
 ]

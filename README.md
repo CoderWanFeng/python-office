@@ -15,7 +15,7 @@
 <p align="center">
   <strong>🚀 Office automation, one line of code at a time</strong>
   <br>
-  <em>81 ready-to-use Skills covering PDF, Word, Excel, PPT, Email, WeChat, Images, Video and more</em>
+  <em>86 ready-to-use Skills covering PDF, Word, Excel, PPT, Email, WeChat, Images, Video and more</em>
 </p>
 
 <p align="center">
@@ -55,11 +55,11 @@ import office  # one import, all features available
 | | Feature |
 |---|---|
 | 🎯 **One-line code** | 90% of features need only `office.module.method()` — zero learning curve |
-| 🧩 **81 Skills** | Every feature independently importable, install only what you need |
+| 🧩 **86 Skills** | Every feature independently importable, install only what you need |
 | 🤖 **AI-friendly** | Each Skill ships `SKILL.md` + YAML, recognizable by Codex / Claude / Cursor |
 | 🌏 **Beginner-friendly** | Full tutorials, video guides, and an active WeChat community |
 | 🪶 **Lightweight** | `pip install popdf / poimage / poword` for sub-libraries — no bloat |
-| 🔄 **Continuously updated** | Actively maintained, with 81+ features still evolving |
+| 🔄 **Continuously updated** | Actively maintained, with 86+ features still evolving |
 | 📦 **One import** | `import office` brings everything; or import individually |
 | 🛡️ **Stable** | Used by thousands of projects, Apache-2.0 licensed |
 
@@ -88,15 +88,15 @@ import office  # one import, all features available
 | First time here | [📦 Installation](#-installation) |
 | See 5 examples | [🚀 Quick Start](#-quick-start) |
 | Find a specific feature | [🛠️ Components](#%EF%B8%8F-components) or [`skills/README.md`](./skills/README.md) |
-| Understand the Skills system | [✨ Skills system](#-skills-system-81-ready-to-use-skills) |
+| Understand the Skills system | [✨ Skills system](#-skills-system-86-ready-to-use-skills) |
 | Ask the community | [💬 Contact](#-contact-the-author) |
 | Contribute code | [🤝 Contributing](#-contributing) |
 
 ---
 
-## 🧩 Skills system (81 ready-to-use Skills)
+## 🧩 Skills system (86 ready-to-use Skills)
 
-`python-office` ships with a built-in **Skill system**: the library's 81 methods are wrapped as 81 independently importable Skills, each with its own `SKILL.md` documentation.
+`python-office` ships with a built-in **Skill system**: the library's 86 methods are wrapped as 86 independently importable Skills, each with its own `SKILL.md` documentation.
 
 > 💡 **Why Skills?** Skills let Codex, Claude, Cursor and other AI tools **automatically recognize** your request and call the right function.
 
@@ -310,7 +310,7 @@ Each feature is accessible via the traditional `import office` style, or directl
 
 ## 🗺️ Roadmap
 
-- [x] **v1.x**: 81 Skills covering all office automation scenarios
+- [x] **v1.x**: 86 Skills covering all office automation scenarios
 - [x] **Skills system**: Every feature independently AI-callable
 - [ ] **v2.0**: Plugin architecture with custom Skill support
 - [ ] **Web GUI**: Visual operation interface
@@ -333,19 +333,52 @@ Feel free to submit requests in [Issues](https://github.com/CoderWanFeng/python-
 
 ## 🤝 Contributing
 
-Contributions are welcome. Please submit your PR in a dedicated folder:
+python-office is a standard open-source project: accepted contributions are reviewed and merged into the main codebase, and shipped with `pip install python-office`. The legacy `contributors/` personal-folder workflow has been removed (useful code there has been merged into the official modules). Please do **not** submit code into a personal folder — such PRs are not merged and are not packaged.
 
-- Create a folder with your GitHub username under [contributors](./contributors/)
-- Put all your code inside that folder
-- **Do not modify any other folders**
-- For questions about existing code, please open an issue
+### Step 1: Start from a valid Issue
 
-### Code Style
+- Every PR should be linked to a valid [Issue](https://github.com/CoderWanFeng/python-office/issues): bug fixes to a reproducible problem, new features to a concrete use case.
+- Search existing issues first; if none matches, open one with:
+  - **Bug**: python-office version, OS / Python version, minimal reproduction code, full traceback, expected vs. actual behavior.
+  - **Feature**: use case, expected calling style, input/output examples.
+- For larger changes (new modules, public API changes, new dependencies), discuss the design in the Issue first so we can agree before you write code.
+- General Python learning questions and personal exercises unrelated to the python-office codebase should not be filed as issues or PRs.
 
-1. **Comments**: Document every parameter and return value of new functions
-2. **Formatting**: Format only your own code
-3. **Tests**: Unit tests are optional but strongly recommended
-4. **Skills**: When adding a new method, also add a Skill wrapper under `skills/<category>/<method>/`
+### Step 2: Develop on top of `develop`
+
+1. Fork this repository and clone it locally.
+2. Create a branch from the latest `develop` branch:
+
+   ```bash
+   git checkout develop
+   git pull upstream develop
+   git checkout -b fix/xxx   # use fix/ for bugs, feat/ for features
+   ```
+
+3. Modify the official directories directly — **do not create a personal contribution folder**:
+
+   | Directory | Purpose |
+   |-----------|---------|
+   | `office/api/` | Public API entry points; expose new methods here |
+   | `office/lib/` | Implementation, grouped by domain (`excel/`, `file/`, `word/`, ...) |
+   | `skills/<category>/<method>/` | Skill wrapper and `SKILL.md` for every new public method |
+   | `tests/test_code/` | Unit tests; put test data under `tests/assets/` |
+
+4. Run the relevant tests locally:
+
+   ```bash
+   python -m pytest tests/test_code/<your_test_file>.py -q
+   ```
+
+5. Push your branch and open a PR **against `develop`** (not `main`). Reference the Issue (e.g. `Fixes #123`) and describe what changed and how it was verified.
+
+### Requirements
+
+1. **One PR, one problem**: stay focused on the linked Issue; no unrelated changes or reformatting of untouched files.
+2. **Tests are required**: add a regression test for bug fixes, and cover normal plus edge cases for new features.
+3. **Comments and docs**: document parameters, return values and dependencies; for new Skills add `SKILL.md` and update `skills/README.md`.
+4. **Compatibility**: do not break existing API usage; lazy-import any newly added optional dependencies inside functions.
+5. **CI and review**: PRs must pass automated tests and review before being merged into `develop`.
 
 ### Contributors ✨
 

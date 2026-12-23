@@ -56,4 +56,4 @@ excel2json('商品表.xlsx', output_path='goods.json', ensure_ascii=False)
 
 ## 原始函数
 
-`contributors/my12yyds/excel2json.py`
+`office/lib/excel/excel2json.py`

@@ -58,4 +58,4 @@ for item in result['duplicates']:
 
 ## 原始函数
 
-`contributors/my12yyds/excel_dedupe.py`
+`office/lib/excel/excel_dedupe.py`
