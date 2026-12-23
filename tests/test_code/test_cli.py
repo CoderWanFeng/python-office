@@ -115,8 +115,8 @@ def test_registry_covers_core_modules():
         "word", "ppt", "video",
     }
     total = sum(len(m["commands"]) for m in commands.MODULES.values())
-    assert total == 71  # 42 (first wave) + 5 (word) + 3 (ppt) + 10 (video)
-    # + 11 (excel 8, word 2, file 1)
+    assert total == 72  # 42 (first wave) + 5 (word) + 3 (ppt) + 10 (video)
+    # + 12 (excel 9, word 2, file 1)
 
 
 def test_registry_core_modules_are_cross_platform():
@@ -141,7 +141,7 @@ def test_registry_excel_covers_workbook_toolkit():
         "fake2excel", "merge2excel", "sheet2excel", "merge2sheet",
         "find_excel_data", "split_excel_by_column", "excel2pdf",
         "excel2csv", "excel2json", "excel_column_stats", "excel_dedupe",
-        "excel_diff", "excel_find_replace", "excel_sort", "excel2word",
+        "excel_diff", "excel_filter", "excel_find_replace", "excel_sort", "excel2word",
     }
 
 
@@ -234,6 +234,20 @@ def test_parse_excel2pdf_two_positionals():
     args = build_parser().parse_args(
         ["excel", "excel2pdf", "a.xlsx", "b.pdf", "--sheet-id", "2"])
     assert (args.excel_path, args.pdf_path, args.sheet_id) == ("a.xlsx", "b.pdf", 2)
+
+
+def test_parse_excel_filter_conditions_json():
+    args = build_parser().parse_args(
+        ["excel", "excel_filter", "book.xlsx",
+         "--conditions", '[{"column": "amount", "op": ">", "value": 100}]'])
+    assert args.conditions == [{"column": "amount", "op": ">", "value": 100}]
+    assert args.match_all is True and args.preview_limit == 10
+
+
+def test_parse_excel_filter_rejects_bad_json():
+    with pytest.raises(SystemExit):
+        build_parser().parse_args(
+            ["excel", "excel_filter", "book.xlsx", "--conditions", "{oops"])
 
 
 def test_parse_tools_commands():
@@ -540,6 +554,21 @@ def test_dispatch_excel_sort_delegates(capsys):
     assert code == 0
     assert calls == [("book.xlsx", ["部门", "入职日期"], False)]
     assert capsys.readouterr().out == ""
+
+
+def test_dispatch_excel_filter_delegates(capsys):
+    calls = []
+
+    def fake_filter(excel_path, conditions, sheet_name=None, match_all=True,
+                    output_path=None, preview_limit=10):
+        calls.append((excel_path, conditions, match_all))
+
+    with mock.patch("office.api.excel.excel_filter", new=fake_filter):
+        code = main(["excel", "excel_filter", "book.xlsx",
+                     "--conditions", '[{"column": "amount", "op": ">", "value": 100}]',
+                     "--match-all", "false"])
+    assert code == 0
+    assert calls == [("book.xlsx", [{"column": "amount", "op": ">", "value": 100}], False)]
 
 
 def test_dispatch_excel_column_stats_prints_json_in_text_mode(capsys):

@@ -24,6 +24,14 @@ Declarative registry of the `po` command.
 （open_soft 等）、参数为遗留兼容别名的（add_mark / add_watermark）。
 """
 
+import json
+
+
+def _json_arg(text):
+    """把 JSON 字符串解析成 Python 对象，供结构化参数（如筛选条件）使用。"""
+    return json.loads(text)
+
+
 MODULES = {
     "pdf": {
         "module": "office.api.pdf",
@@ -302,6 +310,24 @@ MODULES = {
                      "help": "ignore case when comparing"},
                     {"name": "output_path",
                      "help": "output Excel file for the diff"},
+                ],
+            },
+            "excel_filter": {
+                "help": "Filter rows by conditions and export matched rows",
+                "params": [
+                    {"name": "excel_path", "positional": True, "metavar": "XLSX",
+                     "help": "input Excel file"},
+                    {"name": "conditions", "type": _json_arg, "required": True,
+                     "metavar": "JSON",
+                     "help": "conditions as JSON, e.g. '[{\"column\":\"amount\",\"op\":\">\",\"value\":100}]'"},
+                    {"name": "sheet_name",
+                     "help": "worksheet name (default: first sheet)"},
+                    {"name": "match_all", "type": "bool", "default": True,
+                     "help": "all conditions must match (AND), otherwise any (OR)"},
+                    {"name": "output_path",
+                     "help": "output Excel file for matched rows"},
+                    {"name": "preview_limit", "type": int, "default": 10,
+                     "help": "preview row count"},
                 ],
             },
             "excel_find_replace": {
@@ -737,7 +763,7 @@ MODULES = {
                     {"name": "new_text", "positional": True, "metavar": "NEW",
                      "help": "replacement text"},
                     {"name": "output_file",
-                     "help": "output docx file (default: <name>_replaced.docx)"},
+                     "help": "output docx file (default: overwrite the input file)"},
                     {"name": "include_headers", "type": "bool", "default": True,
                      "help": "also replace in headers"},
                     {"name": "include_footers", "type": "bool", "default": True,
