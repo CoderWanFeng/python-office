@@ -254,6 +254,7 @@ url2ebook(url='https://www.python-office.com', tile='Python-Office自动化办�
 | `docx2doc` | Docx 转 Doc | `office/skills/word/docx2doc/` |
 | `docx4imgs` | 从 Word 提取图片 | `office/skills/word/docx4imgs/` |
 | `docx_replace` | Word 文档查找替换（保留格式） | `skills/word/docx_replace/` |
+| `word2excel` | 批量提取并汇总 Word 表格到 Excel | `skills/word/word2excel/` |
 
 ---
 
@@ -285,7 +286,7 @@ office/skills/<category>/<skill_name>/
 
 ## 统计
 
-- 总计：**86 个 Skill**，涵盖 14 个分类
+- 总计：**87 个 Skill**，涵盖 14 个分类
 - 各分类 Skill 数量：
   - Excel：16
   - File：10
@@ -299,5 +300,5 @@ office/skills/<category>/<skill_name>/
   - Video：5
   - Web：1
   - WeChat：7
-  - Word：6
+  - Word：7
   - Ruiming：3

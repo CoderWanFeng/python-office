@@ -69,6 +69,10 @@ _CASES = [
      {"input_path": "docs", "old_text": "旧"},
      {"input_path": "docs", "old_text": "旧", "recursive": True,
       "include_headers": True, "include_footers": True}),
+    (word_api.word2excel, "office.lib.word.word2excel",
+     {"input_path": "forms"},
+     {"input_path": "forms", "output_path": "./", "mode": None,
+      "header": True, "include_source": True, "recursive": True}),
 ]
 
 
