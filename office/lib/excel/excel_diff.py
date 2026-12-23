@@ -116,14 +116,19 @@ def excel_diff(
             if key not in before_map:
                 added_rows.append({'row': after_map[key]['row'], 'key': after_map[key]['value']})
 
+        # 按两表列名的去重并集逐列比对，避免按位置取列名时漏掉被删除列或重复比对同一列
+        compare_columns = []
+        seen_columns = {key_column}
+        for name in after_header + before_header:
+            if name not in seen_columns:
+                seen_columns.add(name)
+                compare_columns.append(name)
+
         for key, before_item in before_map.items():
             after_item = after_map.get(key)
             if after_item is None:
                 continue
-            for column in range(max(len(before_header), len(after_header))):
-                name = _column_name(before_header, after_header, column)
-                if name == key_column:
-                    continue
+            for name in compare_columns:
                 old = before_item['cells'].get(name)
                 new = after_item['cells'].get(name)
                 if not _same(old, new, ignore_case):

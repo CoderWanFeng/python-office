@@ -115,6 +115,45 @@ class TestExcelDiff(unittest.TestCase):
         result = excel_diff(before, after, key_column='编号')
         self.assertTrue(result['summary']['identical'])
 
+    def test_key_mode_reports_removed_column_without_duplicating_remaining(self):
+        before = _make_excel(
+            self._path('a.xlsx'),
+            [['1', 'oldA', 'oldB']],
+            ['编号', 'A', 'B'],
+        )
+        after = _make_excel(
+            self._path('b.xlsx'),
+            [['1', 'newB']],
+            ['编号', 'B'],
+        )
+        result = excel_diff(before, after, key_column='编号')
+        self.assertEqual(result['header']['removed'], ['A'])
+        by_col = {item['column']: item for item in result['changes']}
+        self.assertEqual(len(result['changes']), 2)
+        self.assertEqual(by_col['A']['before'], 'oldA')
+        self.assertIsNone(by_col['A']['after'])
+        self.assertEqual(by_col['B']['before'], 'oldB')
+        self.assertEqual(by_col['B']['after'], 'newB')
+
+    def test_key_mode_reports_replaced_and_reordered_columns(self):
+        before = _make_excel(
+            self._path('a.xlsx'),
+            [['1', '研发', '张三']],
+            ['编号', '部门', '姓名'],
+        )
+        after = _make_excel(
+            self._path('b.xlsx'),
+            [['1', '张三', 100]],
+            ['编号', '姓名', '薪资'],
+        )
+        result = excel_diff(before, after, key_column='编号')
+        by_col = {item['column']: item for item in result['changes']}
+        self.assertEqual(set(by_col.keys()), {'部门', '薪资'})
+        self.assertEqual(by_col['部门']['before'], '研发')
+        self.assertIsNone(by_col['部门']['after'])
+        self.assertIsNone(by_col['薪资']['before'])
+        self.assertEqual(by_col['薪资']['after'], 100)
+
     def test_key_mode_rejects_duplicate_keys(self):
         before = _make_excel(self._path('a.xlsx'), [['A', 1], ['A', 2]], ['编号', '值'])
         after = _make_excel(self._path('b.xlsx'), [['A', 1]], ['编号', '值'])
