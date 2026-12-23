@@ -24,3 +24,7 @@ tests/test_files/
 
 # Qoder IDE 本地缓存
 .qoder/
+
+# Python env & test cache
+.venv/
+.pytest_cache/
