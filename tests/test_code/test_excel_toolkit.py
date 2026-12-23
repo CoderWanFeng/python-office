@@ -302,6 +302,41 @@ class TestExcelColumnStats(unittest.TestCase):
         self.assertEqual(column['type'], 'date')
         self.assertEqual(column['date_range']['min'], '2024-01-01T00:00:00')
 
+    def test_pure_time_column(self):
+        path = _make_excel(
+            os.path.join(self.root, 'time.xlsx'),
+            [[datetime.time(9, 30)], [datetime.time(18, 0)]],
+            ['打卡时间'],
+        )
+        result = excel_column_stats(path)
+        column = result['columns'][0]
+        self.assertEqual(column['type'], 'date')
+        self.assertEqual(column['date_range'], {'min': '09:30:00', 'max': '18:00:00'})
+
+    def test_mixed_date_and_time_column_is_mixed_without_error(self):
+        path = _make_excel(
+            os.path.join(self.root, 'mixed_dt.xlsx'),
+            [[datetime.datetime(2024, 1, 1, 10, 0)], [datetime.time(9, 30)]],
+            ['时间'],
+        )
+        result = excel_column_stats(path)
+        column = result['columns'][0]
+        self.assertEqual(column['type'], 'mixed')
+        self.assertIn('top', column)
+
+    def test_date_range_handles_mixed_date_and_datetime(self):
+        from office.lib.excel.excel_column_stats import _date_range
+
+        result = _date_range([
+            datetime.date(2024, 1, 1),
+            datetime.datetime(2024, 2, 1, 12, 30),
+        ])
+        self.assertEqual(result, {'min': '2024-01-01', 'max': '2024-02-01T12:30:00'})
+        self.assertEqual(
+            _date_range([datetime.date(2024, 1, 1), datetime.time(9, 30)]),
+            {'min': None, 'max': None},
+        )
+
     def test_top_n_zero_disables_top(self):
         path = _make_excel(os.path.join(self.root, 'a.xlsx'), [['A'], ['A']], ['名称'])
         result = excel_column_stats(path, top_n=0)

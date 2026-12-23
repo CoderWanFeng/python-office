@@ -205,14 +205,17 @@ def _infer_type(values):
             flags.add('text')
         elif isinstance(value, _NUMBER_TYPES):
             flags.add('number')
-        elif isinstance(value, _DATE_TYPES):
+        elif isinstance(value, datetime.time):
+            flags.add('time')
+        elif isinstance(value, (datetime.datetime, datetime.date)):
             flags.add('date')
         elif isinstance(value, str):
             flags.add('text')
         else:
             flags.add('mixed')
     if len(flags) == 1:
-        return flags.pop()
+        kind = flags.pop()
+        return 'date' if kind == 'time' else kind
     return 'mixed'
 
 
@@ -237,6 +240,15 @@ def _numeric_stats(values):
     }
 
 
+def _date_sort_key(value):
+    """把 date 和 datetime 统一成可比较的排序键。"""
+    if isinstance(value, datetime.datetime):
+        return value
+    if isinstance(value, datetime.date):
+        return datetime.datetime(value.year, value.month, value.day)
+    return value
+
+
 def _date_range(values):
     """计算日期列的最早与最晚值。
 
@@ -244,14 +256,18 @@ def _date_range(values):
         values (list): 该列的日期值列表。
 
     Returns:
-        dict: 含 min 和 max 两个 ISO 格式字符串。
+        dict: 含 min 和 max 两个 ISO 格式字符串；日期与纯时间混排无法直接比较时返回 None。
     """
     dates = [value for value in values if isinstance(value, _DATE_TYPES)]
     if not dates:
         return {'min': None, 'max': None}
+    has_time = any(isinstance(value, datetime.time) for value in dates)
+    has_date = any(isinstance(value, (datetime.datetime, datetime.date)) for value in dates)
+    if has_time and has_date:
+        return {'min': None, 'max': None}
     return {
-        'min': min(dates).isoformat(),
-        'max': max(dates).isoformat(),
+        'min': min(dates, key=_date_sort_key).isoformat(),
+        'max': max(dates, key=_date_sort_key).isoformat(),
     }
 
 
