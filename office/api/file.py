@@ -35,6 +35,8 @@ Project:
     https://www.python-office.com
 """
 
+import os
+
 import pofile
 
 
@@ -176,6 +178,8 @@ def group_by_name(path, output_path=None, del_old_file=None):
     Returns:
         None
     """
+    if output_path:
+        os.makedirs(output_path, exist_ok=True)
     pofile.group_by_name(path=path, output_path=output_path, del_old_file=del_old_file)
 
 

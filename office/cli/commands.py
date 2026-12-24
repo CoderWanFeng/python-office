@@ -188,8 +188,8 @@ MODULES = {
                 "params": [
                     {"name": "dir_path", "positional": True, "metavar": "DIR",
                      "help": "input directory"},
-                    {"name": "output_sheet_name", "default": "Sheet1",
-                     "help": "output sheet name"},
+                    {"name": "output_sheet_name",
+                     "help": "sheet name to merge (default: merge by existing sheet names)"},
                     {"name": "output_excel_name", "default": "merge2sheet",
                      "help": "output file name"},
                 ],

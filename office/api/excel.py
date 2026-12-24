@@ -33,6 +33,8 @@ Project:
     https://www.python-office.com
 """
 
+import os
+
 import poexcel
 
 
@@ -90,10 +92,12 @@ def sheet2excel(file_path, output_path='./'):
     Returns:
         None
     """
+    if output_path:
+        os.makedirs(output_path, exist_ok=True)
     poexcel.sheet2excel(file_path=file_path, output_path=output_path)
 
 
-def merge2sheet(dir_path, output_sheet_name: str = 'Sheet1', output_excel_name: str = 'merge2sheet'):
+def merge2sheet(dir_path, output_sheet_name: str = None, output_excel_name: str = 'merge2sheet'):
     """Automatically merge multiple sheets from multiple Excel files.
     
     自动合并多个Excel文件的多个sheet。
@@ -102,7 +106,8 @@ def merge2sheet(dir_path, output_sheet_name: str = 'Sheet1', output_excel_name: 
     
     Args:
         dir_path (str): directory path containing multiple Excel files / 包含多个Excel文件的目录路径
-        output_sheet_name (str): name of the merged sheet / 合并后的sheet名称。Default / 默认: 'Sheet1'
+        output_sheet_name (str, optional): name of the sheet to merge / 需要合并的sheet名称。Default / 默认: None，表示按各文件里已有的sheet名称分别合并；如果指定名称，则输入文件必须包含同名sheet
+        output_excel_name (str): name of the merged Excel file / 合并后的Excel文件名。Default / 默认: 'merge2sheet'
         output_excel_name (str): name of the merged Excel file / 合并后的Excel文件名。Default / 默认: 'merge2sheet'
     
     Returns:

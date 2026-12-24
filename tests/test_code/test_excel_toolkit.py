@@ -501,10 +501,12 @@ class TestExcel2Csv(unittest.TestCase):
             content = stream.read()
         self.assertIn('"a;b";c', content)
 
-    def test_missing_output_directory(self):
+    def test_missing_output_directory_is_created(self):
         path = _make_excel(os.path.join(self.root, 'a.xlsx'), [['A']], ['名称'])
-        with self.assertRaises(FileNotFoundError):
-            excel2csv(path, output_dir=os.path.join(self.root, 'nope'))
+        target = os.path.join(self.root, 'nope')
+        result = excel2csv(path, output_dir=target)
+        self.assertTrue(os.path.isdir(target))
+        self.assertTrue(result['files'][0].startswith(target))
 
 
 if __name__ == '__main__':

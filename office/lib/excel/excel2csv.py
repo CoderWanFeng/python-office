@@ -51,7 +51,7 @@ def excel2csv(
             - delimiter (str): 实际使用的分隔符。
 
     Raises:
-        FileNotFoundError: Excel 文件不存在，或输出目录不存在。
+        FileNotFoundError: Excel 文件不存在。
         ValueError: 指定的工作表不存在，或 delimiter 为空。
         OSError: 文件写入失败。
     """
@@ -61,8 +61,7 @@ def excel2csv(
         raise ValueError('delimiter 不能为空')
 
     target_dir = output_dir or os.path.dirname(os.path.abspath(excel_path))
-    if not os.path.isdir(target_dir):
-        raise FileNotFoundError('输出目录不存在：{}'.format(target_dir))
+    os.makedirs(target_dir, exist_ok=True)
 
     workbook = openpyxl.load_workbook(excel_path, read_only=True, data_only=True)
     try:
