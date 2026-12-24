@@ -30,6 +30,39 @@ class TestPDF(unittest.TestCase):
         doc.save(path)
         doc.close()
 
+    @staticmethod
+    def _make_pages_pdf(path, pages):
+        import pymupdf
+        doc = pymupdf.open()
+        for index in range(pages):
+            doc.new_page().insert_text((72, 72), f'PAGE-{index + 1}')
+        doc.save(path)
+        doc.close()
+
+    def test_split4pdf_default_page_range(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            import pymupdf
+            pdf_file = os.path.join(tmp, 'three_pages.pdf')
+            self._make_pages_pdf(pdf_file, 3)
+            out_file = os.path.join(tmp, 'split.pdf')
+            split4pdf(input_file=pdf_file, output_file=out_file)
+            self.assertTrue(os.path.exists(out_file))
+            result = pymupdf.open(out_file)
+            self.assertEqual(result.page_count, 3)
+            result.close()
+
+    def test_split4pdf_page_number_is_one_based(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            import pymupdf
+            pdf_file = os.path.join(tmp, 'three_pages.pdf')
+            self._make_pages_pdf(pdf_file, 3)
+            out_file = os.path.join(tmp, 'second_page.pdf')
+            split4pdf(input_file=pdf_file, output_file=out_file, from_page=2, to_page=2)
+            result = pymupdf.open(out_file)
+            self.assertEqual(result.page_count, 1)
+            self.assertEqual(result[0].get_text().strip(), 'PAGE-2')
+            result.close()
+
     def test_add_watermark(self):
         stub_stdin(self, f'{self.INPUT_PDF}\npython-office\n')  # 依次输入
         add_watermark()
