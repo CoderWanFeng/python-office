@@ -1,0 +1,11 @@
+schema_version: 1
+module_path: skills/media_manipulation
+title: 媒体处理 Skills 门面层（图像/视频/OCR）
+scope:
+    - skills/image/
+    - skills/video/
+    - skills/ocr/
+source_files: []
+depends_on: []
+related_to:
+    - path: office/api

@@ -1,0 +1,10 @@
+schema_version: 1
+module_path: office/core
+title: office 包入口与核心类型定义
+scope:
+    - office/core/
+    - office/__init__.py
+    - office/__main__.py
+source_files: []
+depends_on: []
+related_to: []

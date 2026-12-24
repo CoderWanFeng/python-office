@@ -39,7 +39,7 @@ B --> C["popdf<br/>底层PDF能力"]
 ```
 
 图表来源
-- [office/api/pdf.py:1-464](file://office/api/pdf.py#L1-L464)
+- [office/api/pdf.py:1-474](file://office/api/pdf.py#L1-L474)
 - [examples/popdf/pdf转word.py:27-31](file://examples/popdf/pdf转word.py#L27-L31)
 - [examples/popdf/pdf转图片.py:4-10](file://examples/popdf/pdf转图片.py#L4-L10)
 - [examples/popdf/TXT转PDF.py:4-6](file://examples/popdf/TXT转PDF.py#L4-L6)
@@ -49,7 +49,7 @@ B --> C["popdf<br/>底层PDF能力"]
 - [examples/popdf/PDF加水印.py:3-6](file://examples/popdf/PDF加水印.py#L3-L6)
 
 章节来源
-- [office/api/pdf.py:1-464](file://office/api/pdf.py#L1-L464)
+- [office/api/pdf.py:1-474](file://office/api/pdf.py#L1-L474)
 
 ## 核心组件
 - pdf2docx：将 PDF 转换为 Word（.docx）。
@@ -63,7 +63,7 @@ B --> C["popdf<br/>底层PDF能力"]
 - del4pdf：删除 PDF 中的指定页面。
 
 章节来源
-- [office/api/pdf.py:48-464](file://office/api/pdf.py#L48-L464)
+- [office/api/pdf.py:48-474](file://office/api/pdf.py#L48-L474)
 
 ## 架构总览
 下图展示从用户代码到 popdf 的调用链路，以及各 API 的职责边界。
@@ -81,7 +81,7 @@ API-->>U : 返回None
 ```
 
 图表来源
-- [office/api/pdf.py:48-464](file://office/api/pdf.py#L48-L464)
+- [office/api/pdf.py:48-474](file://office/api/pdf.py#L48-L474)
 
 ## 详细组件分析
 
@@ -89,13 +89,15 @@ API-->>U : 返回None
 - 功能：将 PDF 转换为可编辑的 Word 文档。
 - 参数
   - input_file: str，可选。PDF 输入路径。
-  - output_path: str，可选。输出目录；若提供，则自动以原文件名生成 .docx。
+  - input_path: str，可选。批量转换的 PDF 目录。
+  - output_path: str，可选。输出 Word 文件路径或目录；未指定时与输入同目录。
   - file_path: str，可选。已弃用，向后兼容映射到 input_file。
-- 默认值：无强制默认；当同时提供 input_file 与 output_path 时，自动生成输出文件名。
+- 默认值：当仅传入 input_file 时，自动以原文件名生成 .docx；批量模式 input_path 非空时，output_path 默认为 input_path。
 - 返回值：None。
 - 行为说明
-  - 优先支持单个 input_file + output_file 或 input_path + output_path 两种模式。
+  - 优先支持单个 input_file + output_file 或 input_file + output_path 两种模式。
   - 兼容旧版参数组合，自动推导输出路径。
+  - 批量转换条件放宽为 input_path is not None，未指定 output_path 时默认输出到输入目录，与单文件行为保持一致。
 - 使用示例
   - 见 [examples/popdf/pdf转word.py:27-31](file://examples/popdf/pdf转word.py#L27-L31)。
 - 注意事项
@@ -115,18 +117,20 @@ MapInput --> Next1
 Next1 --> Mode{"参数模式"}
 Mode --> |input_file+output_path| AutoOut["根据input_file生成输出文件名"]
 Mode --> |input_file+output_file| DirectOut["直接使用output_file"]
-Mode --> |input_path+output_path| BatchOut["批量转换"]
+Mode --> |input_file(仅)| SameDir["输出到输入同目录同名.docx"]
+Mode --> |input_path(批量)| BatchOut["批量转换，output_path默认为input_path"]
 AutoOut --> CallPopdf["调用popdf.pdf2docx"]
 DirectOut --> CallPopdf
+SameDir --> CallPopdf
 BatchOut --> CallPopdf
 CallPopdf --> End(["返回None"])
 ```
 
 图表来源
-- [office/api/pdf.py:48-88](file://office/api/pdf.py#L48-L88)
+- [office/api/pdf.py:48-94](file://office/api/pdf.py#L48-L94)
 
 章节来源
-- [office/api/pdf.py:48-88](file://office/api/pdf.py#L48-L88)
+- [office/api/pdf.py:48-94](file://office/api/pdf.py#L48-L94)
 - [examples/popdf/pdf转word.py:27-31](file://examples/popdf/pdf转word.py#L27-L31)
 
 ### pdf2imgs（PDF转图片）
@@ -137,13 +141,14 @@ CallPopdf --> End(["返回None"])
   - merge: bool，可选。是否合并为一张图片，默认 False。
   - pdf_path: str，可选。已弃用，映射到 input_file。
   - out_dir: str，可选。已弃用，映射到 output_file。
-- 默认值：merge=False。
+- 默认值：merge=False；当 output_file 未提供时，合并模式默认 './pdf2imgs.png'，目录模式默认 './'。
 - 返回值：None。
 - 使用示例
   - 见 [examples/popdf/pdf转图片.py:4-10](file://examples/popdf/pdf转图片.py#L4-L10)。
 - 注意事项
   - 使用 pdf_path/out_dir 会触发弃用警告，建议改用 input_file/output_file。
   - 合并为一张图时，输出通常为图片文件而非目录。
+  - 修复了之前因参数名不一致导致的崩溃问题，现在统一使用 output_file 参数。
 - 错误处理
   - 输入文件不存在或输出路径不可写时会抛错，请捕获并提示。
 - 性能建议
@@ -154,15 +159,19 @@ flowchart TD
 S(["进入pdf2imgs"]) --> DepCheck["检查pdf_path/out_dir是否传入"]
 DepCheck --> |是| Warn["发出弃用警告并映射到新参数"]
 DepCheck --> |否| Next["继续"]
-Next --> Call["调用popdf.pdf2imgs(input_file, output_path, merge)"]
+Next --> DefOut{"output_file是否为空"}
+DefOut --> |是| SetDefault["合并模式设为./pdf2imgs.png<br/>目录模式设为./"]
+DefOut --> |否| UseProvided["使用提供的output_file"]
+SetDefault --> Call["调用popdf.pdf2imgs(input_file, output_file, merge)"]
+UseProvided --> Call
 Call --> E(["返回None"])
 ```
 
 图表来源
-- [office/api/pdf.py:90-126](file://office/api/pdf.py#L90-L126)
+- [office/api/pdf.py:96-136](file://office/api/pdf.py#L96-L136)
 
 章节来源
-- [office/api/pdf.py:90-126](file://office/api/pdf.py#L90-L126)
+- [office/api/pdf.py:96-136](file://office/api/pdf.py#L96-L136)
 - [examples/popdf/pdf转图片.py:4-10](file://examples/popdf/pdf转图片.py#L4-L10)
 
 ### txt2pdf（文本转PDF）
@@ -189,10 +198,10 @@ Call --> E(["返回None"])
 ```
 
 图表来源
-- [office/api/pdf.py:128-146](file://office/api/pdf.py#L128-L146)
+- [office/api/pdf.py:138-156](file://office/api/pdf.py#L138-L156)
 
 章节来源
-- [office/api/pdf.py:128-146](file://office/api/pdf.py#L128-L146)
+- [office/api/pdf.py:138-156](file://office/api/pdf.py#L138-L156)
 - [examples/popdf/TXT转PDF.py:4-6](file://examples/popdf/TXT转PDF.py#L4-L6)
 
 ### split4pdf（拆分PDF）
@@ -221,10 +230,10 @@ Call --> E(["返回None"])
 ```
 
 图表来源
-- [office/api/pdf.py:148-169](file://office/api/pdf.py#L148-L169)
+- [office/api/pdf.py:158-179](file://office/api/pdf.py#L158-L179)
 
 章节来源
-- [office/api/pdf.py:148-169](file://office/api/pdf.py#L148-L169)
+- [office/api/pdf.py:158-179](file://office/api/pdf.py#L158-L179)
 
 ### encrypt4pdf（加密PDF）
 - 功能：为 PDF 设置用户密码进行加密。
@@ -253,10 +262,10 @@ Call --> E(["返回None"])
 ```
 
 图表来源
-- [office/api/pdf.py:171-195](file://office/api/pdf.py#L171-L195)
+- [office/api/pdf.py:181-205](file://office/api/pdf.py#L181-L205)
 
 章节来源
-- [office/api/pdf.py:171-195](file://office/api/pdf.py#L171-L195)
+- [office/api/pdf.py:181-205](file://office/api/pdf.py#L181-L205)
 - [examples/popdf/PDF加密.py:27-31](file://examples/popdf/PDF加密.py#L27-L31)
 
 ### decrypt4pdf（解密PDF）
@@ -285,10 +294,10 @@ Call --> E(["返回None"])
 ```
 
 图表来源
-- [office/api/pdf.py:197-216](file://office/api/pdf.py#L197-L216)
+- [office/api/pdf.py:207-226](file://office/api/pdf.py#L207-L226)
 
 章节来源
-- [office/api/pdf.py:197-216](file://office/api/pdf.py#L197-L216)
+- [office/api/pdf.py:207-226](file://office/api/pdf.py#L207-L226)
 - [examples/popdf/PDF解密.py:4-7](file://examples/popdf/PDF解密.py#L4-L7)
 
 ### add_text_watermark（添加文本水印）
@@ -321,10 +330,10 @@ Call --> E(["返回None"])
 ```
 
 图表来源
-- [office/api/pdf.py:218-248](file://office/api/pdf.py#L218-L248)
+- [office/api/pdf.py:228-258](file://office/api/pdf.py#L228-L258)
 
 章节来源
-- [office/api/pdf.py:218-248](file://office/api/pdf.py#L218-L248)
+- [office/api/pdf.py:228-258](file://office/api/pdf.py#L228-L258)
 
 ### merge2pdf（合并PDF）
 - 功能：合并多个 PDF 为一个文件。
@@ -355,10 +364,10 @@ Call --> E(["返回None"])
 ```
 
 图表来源
-- [office/api/pdf.py:250-289](file://office/api/pdf.py#L250-L289)
+- [office/api/pdf.py:260-299](file://office/api/pdf.py#L260-L299)
 
 章节来源
-- [office/api/pdf.py:250-289](file://office/api/pdf.py#L250-L289)
+- [office/api/pdf.py:260-299](file://office/api/pdf.py#L260-L299)
 - [examples/popdf/合并PDF.py:22-25](file://examples/popdf/合并PDF.py#L22-L25)
 
 ### del4pdf（删除页面）
@@ -385,10 +394,10 @@ Call --> E(["返回None"])
 ```
 
 图表来源
-- [office/api/pdf.py:291-308](file://office/api/pdf.py#L291-L308)
+- [office/api/pdf.py:301-318](file://office/api/pdf.py#L301-L318)
 
 章节来源
-- [office/api/pdf.py:291-308](file://office/api/pdf.py#L291-L308)
+- [office/api/pdf.py:301-318](file://office/api/pdf.py#L301-L318)
 
 ### 其他相关函数（补充参考）
 - add_img_water：添加图片水印。
@@ -396,7 +405,7 @@ Call --> E(["返回None"])
 - add_mark / add_watermark_by_parameters：带参数的水印添加，内部统一收敛到后者。
 
 章节来源
-- [office/api/pdf.py:310-464](file://office/api/pdf.py#L310-L464)
+- [office/api/pdf.py:320-474](file://office/api/pdf.py#L320-L474)
 
 ## 依赖关系分析
 - office.api.pdf 作为统一 API 层，负责参数兼容、默认值处理与弃用警告。
@@ -409,10 +418,10 @@ EX["examples/popdf/*.py"] --> API
 ```
 
 图表来源
-- [office/api/pdf.py:1-464](file://office/api/pdf.py#L1-L464)
+- [office/api/pdf.py:1-474](file://office/api/pdf.py#L1-L474)
 
 章节来源
-- [office/api/pdf.py:1-464](file://office/api/pdf.py#L1-L464)
+- [office/api/pdf.py:1-474](file://office/api/pdf.py#L1-L474)
 
 ## 性能与优化建议
 - 批量处理
@@ -425,6 +434,9 @@ EX["examples/popdf/*.py"] --> API
   - 确保输出目录存在且有写权限，减少因权限问题导致的重试与失败。
 - 弃用参数
   - 尽快迁移到新参数名，避免弃用警告带来的额外开销与潜在兼容性问题。
+- 默认输出路径优化
+  - pdf2imgs 现在会自动选择合适的默认输出路径（合并模式 ./pdf2imgs.png，目录模式 ./），减少了手动配置的需要。
+  - pdf2docx 批量转换时，未指定 output_path 会自动使用 input_path，与单文件行为保持一致。
 
 [本节为通用指导，无需引用具体文件]
 
@@ -434,16 +446,20 @@ EX["examples/popdf/*.py"] --> API
   - 输出路径不可写：检查目录权限，确保有写权限。
   - 密码错误：加密/解密时确认密码正确。
   - 字体缺失：添加文本水印时，确认系统安装了所需字体。
+  - pdf2imgs 参数错误：确保使用 output_file 而非 output_path 参数。
 - 调试建议
   - 捕获异常并打印堆栈，定位具体失败步骤。
   - 逐步缩小参数范围，验证最小可复现用例。
 - 兼容性
   - 旧参数（如 file_path、pdf_path、out_dir、one_by_one、output、pdf_file_in 等）仍可使用，但会触发弃用警告，建议替换为新参数。
+- 版本更新影响
+  - pdf2imgs 现已修复参数名不一致导致的崩溃问题，统一使用 output_file 参数。
+  - pdf2docx 批量转换条件已放宽，只要 input_path 非空即可执行，未指定 output_path 时默认使用 input_path。
 
 章节来源
-- [office/api/pdf.py:48-464](file://office/api/pdf.py#L48-L464)
+- [office/api/pdf.py:48-474](file://office/api/pdf.py#L48-L474)
 
 ## 结论
-本 API 层为 PDF 处理提供了简洁一致的调用入口，屏蔽了底层 popdf 的差异，并通过参数兼容与默认值降低使用门槛。推荐在新代码中使用最新参数命名，关注性能与错误处理，以获得更稳定高效的 PDF 处理能力。
+本 API 层为 PDF 处理提供了简洁一致的调用入口，屏蔽了底层 popdf 的差异，并通过参数兼容与默认值降低使用门槛。推荐在新代码中使用最新参数命名，关注性能与错误处理，以获得更稳定高效的 PDF 处理能力。最近的更新改进了 pdf2imgs 和 pdf2docx 的行为，使其更加健壮和用户友好。
 
 [本节为总结性内容，无需引用具体文件]

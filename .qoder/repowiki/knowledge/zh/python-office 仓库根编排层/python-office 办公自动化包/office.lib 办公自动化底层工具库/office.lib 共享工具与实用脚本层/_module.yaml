@@ -1,0 +1,12 @@
+schema_version: 1
+module_path: office/lib/shared_utils
+title: office.lib 共享工具与实用脚本层
+scope:
+    - office/lib/conf/
+    - office/lib/decorator_utils/
+    - office/lib/file/
+    - office/lib/tools/
+    - office/lib/utils/
+source_files: []
+depends_on: []
+related_to: []

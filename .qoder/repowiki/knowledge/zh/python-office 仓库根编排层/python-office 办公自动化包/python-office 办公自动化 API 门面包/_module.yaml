@@ -1,0 +1,13 @@
+schema_version: 1
+module_path: office/api
+title: python-office 办公自动化 API 门面包
+scope:
+    - office/api/
+source_files: []
+depends_on: []
+related_to:
+    - path: examples
+    - path: office/cli
+    - path: skills/data_processing
+    - path: skills/document_conversion
+    - path: skills/media_manipulation

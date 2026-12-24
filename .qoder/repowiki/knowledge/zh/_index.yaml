@@ -3,11 +3,11 @@ schema_version: 1
 locale: zh-CN
 branch: develop
 nodes_managed: true
-exported_at: "2026-12-23T13:53:16Z"
+exported_at: "2026-12-23T14:58:17Z"
 modules:
     "":
-        dir_name: python-office 办公自动化仓库根
-        title: python-office 办公自动化仓库根
+        dir_name: python-office 仓库根编排层
+        title: python-office 仓库根编排层
         scope:
             - README.md
             - README-CN.md
@@ -44,7 +44,7 @@ modules:
         children: []
         depends_on: []
         related_to:
-            - path: office/api/document_processing
+            - path: office/lib
     office:
         dir_name: python-office 办公自动化包
         title: python-office 办公自动化包
@@ -59,8 +59,8 @@ modules:
         depends_on: []
         related_to: []
     office/api:
-        dir_name: python-office API 门面包
-        title: python-office API 门面包
+        dir_name: python-office 办公自动化 API 门面包
+        title: python-office 办公自动化 API 门面包
         scope:
             - office/api/
         source_files: []
@@ -73,8 +73,9 @@ modules:
         related_to:
             - path: examples
             - path: office/cli
-            - path: office/lib/shared_utils
-            - path: tests
+            - path: skills/data_processing
+            - path: skills/document_conversion
+            - path: skills/media_manipulation
     office/api/communication:
         dir_name: 对外通信渠道封装（邮件_微信_网页）
         title: 对外通信渠道封装（邮件/微信/网页）
@@ -87,8 +88,8 @@ modules:
         depends_on: []
         related_to: []
     office/api/document_processing:
-        dir_name: Office 文档处理 API 门面
-        title: Office 文档处理 API 门面
+        dir_name: Office 文档处理 API 门面层
+        title: Office 文档处理 API 门面层
         scope:
             - office/api/excel.py
             - office/api/pdf.py
@@ -98,8 +99,7 @@ modules:
         source_files: []
         children: []
         depends_on: []
-        related_to:
-            - path: gui
+        related_to: []
     office/api/media_handling:
         dir_name: 媒体处理 API 门面（图像_视频_OCR）
         title: 媒体处理 API 门面（图像/视频/OCR）
@@ -110,8 +110,7 @@ modules:
         source_files: []
         children: []
         depends_on: []
-        related_to:
-            - path: skills/media_manipulation
+        related_to: []
     office/api/utilities:
         dir_name: 办公 API 工具与文件_金融计算层
         title: 办公 API 工具与文件/金融计算层
@@ -122,8 +121,7 @@ modules:
         source_files: []
         children: []
         depends_on: []
-        related_to:
-            - path: skills/data_processing
+        related_to: []
     office/cli:
         dir_name: po 命令行接口（CLI）
         title: po 命令行接口（CLI）
@@ -134,7 +132,6 @@ modules:
         depends_on: []
         related_to:
             - path: office/api
-            - path: office/core
             - path: tests
     office/core:
         dir_name: office 包入口与核心类型定义
@@ -146,11 +143,10 @@ modules:
         source_files: []
         children: []
         depends_on: []
-        related_to:
-            - path: office/cli
+        related_to: []
     office/lib:
-        dir_name: office_lib 办公自动化工具库聚合
-        title: office/lib 办公自动化工具库聚合
+        dir_name: office.lib 办公自动化底层工具库
+        title: office.lib 办公自动化底层工具库
         scope:
             - office/lib/
         source_files: []
@@ -159,17 +155,17 @@ modules:
             - office/lib/image
             - office/lib/shared_utils
         depends_on: []
-        related_to: []
+        related_to:
+            - path: gui
     office/lib/excel:
-        dir_name: Excel 工作表处理工具集
-        title: Excel 工作表处理工具集
+        dir_name: Excel 数据工具集（统计、差异、转换与清洗）
+        title: Excel 数据工具集（统计、差异、转换与清洗）
         scope:
             - office/lib/excel/
         source_files: []
         children: []
         depends_on: []
-        related_to:
-            - path: skills/document_conversion
+        related_to: []
     office/lib/image:
         dir_name: 图片处理工具库（水印_背景消除_二维码解析）
         title: 图片处理工具库（水印/背景消除/二维码解析）
@@ -178,11 +174,10 @@ modules:
         source_files: []
         children: []
         depends_on: []
-        related_to:
-            - path: tests
+        related_to: []
     office/lib/shared_utils:
-        dir_name: 办公自动化共享工具库
-        title: 办公自动化共享工具库
+        dir_name: office.lib 共享工具与实用脚本层
+        title: office.lib 共享工具与实用脚本层
         scope:
             - office/lib/conf/
             - office/lib/decorator_utils/
@@ -192,8 +187,7 @@ modules:
         source_files: []
         children: []
         depends_on: []
-        related_to:
-            - path: office/api
+        related_to: []
     skills:
         dir_name: python-office Skills 技能包聚合层
         title: python-office Skills 技能包聚合层
@@ -230,7 +224,7 @@ modules:
         children: []
         depends_on: []
         related_to:
-            - path: office/api/utilities
+            - path: office/api
     skills/document_conversion:
         dir_name: 文档转换 Skills 集合（Excel_Word_PDF_PPT）
         title: 文档转换 Skills 集合（Excel/Word/PDF/PPT）
@@ -243,7 +237,7 @@ modules:
         children: []
         depends_on: []
         related_to:
-            - path: office/lib/excel
+            - path: office/api
     skills/media_manipulation:
         dir_name: 媒体处理 Skills 门面层（图像_视频_OCR）
         title: 媒体处理 Skills 门面层（图像/视频/OCR）
@@ -255,16 +249,14 @@ modules:
         children: []
         depends_on: []
         related_to:
-            - path: office/api/media_handling
+            - path: office/api
     tests:
-        dir_name: python-office 测试套件
-        title: python-office 测试套件
+        dir_name: python-office 自动化办公库测试套件
+        title: python-office 自动化办公库测试套件
         scope:
             - tests/
         source_files: []
         children: []
         depends_on: []
         related_to:
-            - path: office/api
             - path: office/cli
-            - path: office/lib/image

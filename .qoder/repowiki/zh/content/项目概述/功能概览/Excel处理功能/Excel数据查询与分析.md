@@ -10,7 +10,17 @@
 - [office/lib/excel/excel_diff.py](file://office/lib/excel/excel_diff.py)
 - [skills/excel/excel_dedupe/__init__.py](file://skills/excel/excel_dedupe/__init__.py)
 - [office/lib/excel/excel_dedupe.py](file://office/lib/excel/excel_dedupe.py)
+- [tests/test_code/test_excel_toolkit.py](file://tests/test_code/test_excel_toolkit.py)
 </cite>
+
+## 更新摘要
+本次更新聚焦于 `excel_column_stats` 的日期与时间类型处理改进：
+- 混合 `datetime.date`、`datetime.datetime`、`datetime.time` 列不再抛出 `TypeError`。
+- 纯时间列被统一归一化为 `date` 类型，并返回 ISO 格式的时间范围。
+- 裸日期通过 `_date_sort_key()` 转换为可比较的排序键。
+- 日期与时间混排时，`_date_range()` 返回 `{'min': None, 'max': None}`，避免直接比较失败。
+
+这些变更提升了 `excel_column_stats` 在真实业务数据中的健壮性，尤其适用于考勤、日志、流水等包含多种时间粒度的场景。
 
 ## 目录
 1. [引言](#引言)
@@ -110,7 +120,7 @@ Api-->>Script : 输出文件或打印结果
 - [office/api/excel.py:114-129](file://office/api/excel.py#L114-L129)
 
 ### excel_column_stats 调用链
-excel_column_stats 由 Skill 层从 `office.lib.excel.excel_column_stats` 直接导入实现并调用，实现随 `python-office` 包发布。
+excel_column_stats 由 Skill 层从 `office.lib.excel.excel_column_stats` 直接导入实现并调用，实现随 `python-office` 包发布。当前实现已增强对混合日期、时间和 datetime 类型的兼容处理，不再因类型不一致抛出异常。
 
 ```mermaid
 flowchart TD
@@ -250,6 +260,13 @@ excel_column_stats 的目标不是“找某条数据”，而是“给整张表�
   - 数值列计算 min、max、mean、median、stdev。
   - 日期列计算最早和最晚日期，并以 ISO 格式输出。
   - 文本列统计 Top N 高频值。
+
+**更新说明**  
+当前实现已增强对混合日期与时间类型的兼容性：
+- 纯 `datetime.time` 列会被归一化为 `date` 类型，并通过 `isoformat()` 输出时间范围。
+- 裸 `datetime.date` 通过 `_date_sort_key()` 转换为 `datetime.datetime`，从而与 `datetime.datetime` 一起参与最小值与最大值比较。
+- 当同一列同时包含 `datetime.date`、`datetime.datetime` 和 `datetime.time` 时，`_infer_type()` 会将其标记为 `mixed`；若仅包含 `datetime.date` 与 `datetime.datetime`，则仍视为 `date` 类型并返回有效范围。
+- 当同一列同时包含 `datetime.date` 或 `datetime.datetime` 与 `datetime.time` 时，`_date_range()` 返回 `{'min': None, 'max': None}`，避免直接比较不同粒度时间对象导致 `TypeError`。
 
 ```mermaid
 classDiagram
@@ -429,6 +446,7 @@ Api["office/api/excel.py"] --> Poexcel["poexcel"]
   - 按主键比对需要先建索引，适合行顺序变化但主键稳定的场景。
 - 统计性能
   - excel_column_stats 会遍历所有非空值并计算统计指标，建议关闭不必要的 top_n 以减少额外开销。
+  - 日期与时间混排时，`_date_range()` 会提前返回 `{'min': None, 'max': None}`，避免无意义的排序与比较开销。
 - 输出优化
   - excel_diff 和 excel_dedupe 支持导出 Excel，但导出本身会增加 IO 成本。建议在批量任务中合并多次导出。
 
@@ -455,16 +473,27 @@ Api["office/api/excel.py"] --> Poexcel["poexcel"]
   - 现象：excel_diff 或 excel_dedupe 导出时报 OSError。
   - 原因：output_path 所在目录不存在或无写入权限。
   - 解决：创建目录并赋予写入权限，或使用绝对路径。
+- 日期与时间混排导致无法比较
+  - 现象：日期列同时包含 `datetime.date`、`datetime.datetime` 与 `datetime.time` 时，`date_range` 返回 `{'min': None, 'max': None}`。
+  - 原因：不同粒度的时间对象无法直接比较。
+  - 解决：将时间列拆分为日期列与时间列，或在应用层过滤后再调用 `excel_column_stats`。
+- 纯时间列被识别为日期
+  - 现象：纯 `datetime.time` 列的 `type` 为 `date`，`date_range` 返回 ISO 时间字符串。
+  - 原因：实现将纯时间列归一化为日期类型，以便统一走日期分支。
+  - 解决：若业务上需要严格区分时间与日期，请在调用方自行转换或拆分列。
 
 **章节来源**
 - [skills/excel/excel_column_stats/__init__.py:9-26](file://skills/excel/excel_column_stats/__init__.py#L9-L26)
 - [office/lib/excel/excel_column_stats.py:57-64](file://office/lib/excel/excel_column_stats.py)
+- [office/lib/excel/excel_column_stats.py:191-216](file://office/lib/excel/excel_column_stats.py)
+- [office/lib/excel/excel_column_stats.py:243-271](file://office/lib/excel/excel_column_stats.py)
 - [office/lib/excel/excel_diff.py:65-71](file://office/lib/excel/excel_diff.py)
 - [office/lib/excel/excel_diff.py:104-110](file://office/lib/excel/excel_diff.py)
 - [office/lib/excel/excel_diff.py:284-302](file://office/lib/excel/excel_diff.py)
 - [office/lib/excel/excel_diff.py:318-320](file://office/lib/excel/excel_diff.py)
 - [office/lib/excel/excel_dedupe.py:60-67](file://office/lib/excel/excel_dedupe.py)
 - [office/lib/excel/excel_dedupe.py:229-231](file://office/lib/excel/excel_dedupe.py)
+- [tests/test_code/test_excel_toolkit.py:344-377](file://tests/test_code/test_excel_toolkit.py#L344-L377)
 
 ## 结论
 python-office 的 Excel 查询与分析能力覆盖了从“内容检索”到“列级统计”再到“差异比对”和“去重清洗”的完整链路：
@@ -472,6 +501,8 @@ python-office 的 Excel 查询与分析能力覆盖了从“内容检索”到�
 - excel_column_stats 适合数据质量初筛和字段画像。
 - excel_diff 适合版本对比、审计变更和回归检查。
 - excel_dedupe 适合合并后清洗、导入前校验和重复记录排查。
+
+在当前实现中，`excel_column_stats` 对混合日期、时间和 datetime 类型提供了更稳健的处理方式：纯时间列被归一化为日期类型，裸日期通过排序键参与比较，而日期与时间混排时返回空范围，避免抛出异常。这使得该函数更适合直接应用于真实业务数据，尤其是考勤、日志、流水等包含多种时间粒度的场景。
 
 在实际项目中，建议将这四个功能组合使用：先用 find_excel_data 定位问题文件，再用 excel_column_stats 评估数据质量，用 excel_dedupe 清洗重复数据，最后用 excel_diff 验证变更结果。这样既能提升效率，又能保证数据处理的透明性和可追溯性。
 

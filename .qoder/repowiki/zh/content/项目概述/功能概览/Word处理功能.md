@@ -14,6 +14,7 @@
 - [examples/poword/doc和docx互转.py](file://examples/poword/doc和docx互转.py)
 - [examples/poword/word转PDF.py](file://examples/poword/word转PDF.py)
 - [examples/poword/合并word.py](file://examples/poword/合并word.py)
+- [tests/test_code/test_docx_replace.py](file://tests/test_code/test_docx_replace.py)
 </cite>
 
 ## 目录
@@ -84,7 +85,7 @@ J --> A
 
 图表来源
 - [office/api/word.py:1-170](file://office/api/word.py#L1-L170)
-- [office/lib/word/docx_replace.py:1-347](file://office/lib/word/docx_replace.py#L1-L347)
+- [office/lib/word/docx_replace.py:1-368](file://office/lib/word/docx_replace.py#L1-L368)
 - [skills/word/__init__.py:1-18](file://skills/word/__init__.py#L1-L18)
 - [skills/word/doc2docx/SKILL.md:1-68](file://skills/word/doc2docx/SKILL.md#L1-L68)
 - [skills/word/docx2doc/SKILL.md:1-52](file://skills/word/docx2doc/SKILL.md#L1-L52)
@@ -111,6 +112,7 @@ J --> A
   - 支持字符串规则与字典规则，自动规范化参数并校验输入
   - 提供单文件替换函数docx_replace与批量替换函数docx_batch_replace
   - 包含命令行入口_main，便于直接执行脚本
+  - **更新**：表格替换时对合并单元格进行去重，避免同一底层单元格被重复遍历与重复计数；页眉页脚遍历时跳过继承自上一节的容器，并按底层XML元素去重，避免多节共用页眉页脚时被重复替换与重复计数
 
 - Skill包入口：skills.word
   - 统一暴露docx2pdf、merge4docx、doc2docx、docx2doc、docx4imgs、docx_replace等Skill
@@ -125,7 +127,7 @@ J --> A
 
 章节来源
 - [office/api/word.py:22-170](file://office/api/word.py#L22-L170)
-- [office/lib/word/docx_replace.py:29-347](file://office/lib/word/docx_replace.py#L29-L347)
+- [office/lib/word/docx_replace.py:29-368](file://office/lib/word/docx_replace.py#L29-L368)
 - [skills/word/__init__.py:1-18](file://skills/word/__init__.py#L1-L18)
 - [skills/word/doc2docx/SKILL.md:18-68](file://skills/word/doc2docx/SKILL.md#L18-L68)
 - [skills/word/docx2doc/SKILL.md:18-52](file://skills/word/docx2doc/SKILL.md#L18-L52)
@@ -300,6 +302,7 @@ API-->>User : 返回None
   - `old_text` 支持字符串或 `{旧文本: 新文本}` 规则字典
   - 可通过 `include_headers` / `include_footers` 控制是否替换页眉页脚
   - 批量替换返回统计字典，包含扫描文件数、变更文件数、替换总数与逐文件明细
+  - **更新**：表格遍历中对合并单元格按底层 `_tc` 去重，避免同一单元格被重复替换与重复计数；页眉页脚遍历中跳过 `is_linked_to_previous` 的容器，并按底层 XML 元素 `_element` 去重，避免多节共用页眉页脚时被重复替换与重复计数
 - 参数说明
   - `docx_replace(input_file, old_text, new_text=None, output_file=None, include_headers=True, include_footers=True) -> int`
   - `docx_batch_replace(input_path, old_text, new_text=None, output_dir=None, recursive=True, include_headers=True, include_footers=True) -> dict`
@@ -314,8 +317,11 @@ office.word.docx_batch_replace(input_path='./docs', old_text={'A公司': 'B公�
 
 章节来源
 - [office/api/word.py:123-170](file://office/api/word.py#L123-L170)
-- [office/lib/word/docx_replace.py:29-347](file://office/lib/word/docx_replace.py#L29-L347)
+- [office/lib/word/docx_replace.py:131-195](file://office/lib/word/docx_replace.py#L131-L195)
+- [office/lib/word/docx_replace.py:198-244](file://office/lib/word/docx_replace.py#L198-L244)
+- [office/lib/word/docx_replace.py:247-329](file://office/lib/word/docx_replace.py#L247-L329)
 - [skills/word/docx_replace/SKILL.md:27-90](file://skills/word/docx_replace/SKILL.md#L27-L90)
+- [tests/test_code/test_docx_replace.py:117-171](file://tests/test_code/test_docx_replace.py#L117-L171)
 
 ## 依赖关系分析
 - 外部依赖
@@ -349,6 +355,7 @@ Examples["examples/poword/*.py"] -. 调用 .-> API
   - 所有转换与合并操作均由Microsoft Word进程执行，耗时取决于文档大小与复杂度
   - 批量转换（如docx2pdf传入文件夹）会依次处理每个文件，建议合理分批以避免长时间占用
   - docx_replace系列基于python-docx内存操作，适合大批量文本替换场景，不会启动Word进程
+  - **更新**：表格合并单元格与多节共享页眉页脚的重复替换已被去重，减少不必要的遍历与保存开销，提升含复杂表格与多节结构的文档替换效率
 - 兼容性
   - 仅支持安装了Microsoft Word与poword的Windows环境（doc2docx、docx2doc、docx2pdf、merge4docx、docx4imgs）
   - docx_replace与docx_batch_replace可在Windows、macOS、Linux上使用，仅需安装python-docx
@@ -359,10 +366,12 @@ Examples["examples/poword/*.py"] -. 调用 .-> API
   - 合并前确保输入文件命名规范，避免覆盖或冲突
   - 批量替换时优先使用dict规则一次性提交多条替换，减少重复IO
   - 需要保留原文件时，始终指定output_file或output_dir
+  - **更新**：对于含合并单元格的表格或多节共享页眉页脚的文档，替换计数更准确，但仍建议在批量替换前备份重要文档
 
 章节来源
 - [office/api/word.py:22-170](file://office/api/word.py#L22-L170)
-- [office/lib/word/docx_replace.py:61-347](file://office/lib/word/docx_replace.py#L61-L347)
+- [office/lib/word/docx_replace.py:131-195](file://office/lib/word/docx_replace.py#L131-L195)
+- [office/lib/word/docx_replace.py:61-368](file://office/lib/word/docx_replace.py#L61-L368)
 
 ## 故障排查指南
 - 常见错误
@@ -386,6 +395,7 @@ Examples["examples/poword/*.py"] -. 调用 .-> API
   - 检查调用链是否经过office.api.word
   - 查看_load_poword抛出的异常信息
   - 查看docx_replace内部的_normalize_replacements与_require_docx校验结果
+  - **更新**：若替换计数与预期不符，重点检查文档是否包含合并单元格或多节共享页眉页脚；当前实现已通过底层元素去重保证计数准确
 - 建议步骤
   - 确认运行环境为Windows且已安装Microsoft Word（针对poword相关功能）
   - 验证poword可正常导入
@@ -394,7 +404,7 @@ Examples["examples/poword/*.py"] -. 调用 .-> API
 
 章节来源
 - [office/api/word.py:22-170](file://office/api/word.py#L22-L170)
-- [office/lib/word/docx_replace.py:29-347](file://office/lib/word/docx_replace.py#L29-L347)
+- [office/lib/word/docx_replace.py:29-368](file://office/lib/word/docx_replace.py#L29-L368)
 
 ## 结论
-Python-Office的Word处理功能通过统一的API层对外暴露，底层依赖poword与Microsoft Word完成实际的格式转换、合并与图片提取等操作；新增的docx_replace系列功能则基于python-docx提供跨平台的文本查找替换能力，既支持单文件也支持文件夹批量处理。该设计简洁清晰，便于扩展与维护。在实际使用中，应关注目标平台兼容性、路径参数规范以及批量处理的性能影响，以获得稳定高效的文档处理能力。
+Python-Office的Word处理功能通过统一的API层对外暴露，底层依赖poword与Microsoft Word完成实际的格式转换、合并与图片提取等操作；新增的docx_replace系列功能则基于python-docx提供跨平台的文本查找替换能力，既支持单文件也支持文件夹批量处理。本次更新进一步提升了表格合并单元格与多节共享页眉页脚场景下的替换准确性与性能表现。该设计简洁清晰，便于扩展与维护。在实际使用中，应关注目标平台兼容性、路径参数规范以及批量处理的性能影响，以获得稳定高效的文档处理能力。

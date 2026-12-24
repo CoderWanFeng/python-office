@@ -1,0 +1,9 @@
+schema_version: 1
+module_path: tests
+title: python-office 自动化办公库测试套件
+scope:
+    - tests/
+source_files: []
+depends_on: []
+related_to:
+    - path: office/cli

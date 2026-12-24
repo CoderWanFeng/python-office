@@ -1,0 +1,10 @@
+schema_version: 1
+module_path: office/cli
+title: po 命令行接口（CLI）
+scope:
+    - office/cli/
+source_files: []
+depends_on: []
+related_to:
+    - path: office/api
+    - path: tests

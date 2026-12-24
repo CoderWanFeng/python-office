@@ -1,0 +1,8 @@
+schema_version: 1
+module_path: office/lib/excel
+title: Excel 数据工具集（统计、差异、转换与清洗）
+scope:
+    - office/lib/excel/
+source_files: []
+depends_on: []
+related_to: []

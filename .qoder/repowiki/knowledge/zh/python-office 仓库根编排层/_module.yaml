@@ -1,0 +1,14 @@
+schema_version: 1
+module_path: ""
+title: python-office 仓库根编排层
+scope:
+    - README.md
+    - README-CN.md
+    - .gitignore
+    - setup.py
+    - setup.cfg
+    - settings.py
+    - LICENSE
+source_files: []
+depends_on: []
+related_to: []

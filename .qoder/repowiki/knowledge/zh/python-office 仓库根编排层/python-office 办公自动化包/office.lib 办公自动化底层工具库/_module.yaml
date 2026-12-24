@@ -1,0 +1,9 @@
+schema_version: 1
+module_path: office/lib
+title: office.lib 办公自动化底层工具库
+scope:
+    - office/lib/
+source_files: []
+depends_on: []
+related_to:
+    - path: gui
