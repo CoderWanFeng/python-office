@@ -168,6 +168,45 @@ class TestPDF(unittest.TestCase):
             password='123456'
         )
 
+    def test_encrypt_and_decrypt4pdf_default_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            import pymupdf
+            from pypdf import PdfReader
+            pdf_file = os.path.join(tmp, 'report.pdf')
+            self._make_pdf(pdf_file)
+
+            encrypt4pdf(password='123456', input_file=pdf_file)
+            encrypted = os.path.join(tmp, 'report_encrypted.pdf')
+            self.assertTrue(os.path.exists(encrypted))
+            with open(encrypted, 'rb') as file:
+                reader = PdfReader(file)
+                self.assertGreater(reader.decrypt('123456'), 0)
+                self.assertEqual(len(reader.pages), 1)
+
+            decrypt4pdf(password='123456', input_file=encrypted)
+            decrypted = os.path.join(tmp, 'report_encrypted_decrypted.pdf')
+            self.assertTrue(os.path.exists(decrypted))
+            doc = pymupdf.open(decrypted)
+            self.assertEqual(doc.page_count, 1)
+            doc.close()
+
+    def test_del4pdf_default_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            import pymupdf
+            pdf_file = os.path.join(tmp, 'three_pages.pdf')
+            doc = pymupdf.open()
+            for index in range(3):
+                doc.new_page().insert_text((72, 72), f'PAGE-{index + 1}')
+            doc.save(pdf_file)
+            doc.close()
+
+            del4pdf(input_file=pdf_file, page_nums=[1])
+            output = os.path.join(tmp, 'three_pages_del.pdf')
+            self.assertTrue(os.path.exists(output))
+            result = pymupdf.open(output)
+            self.assertEqual(result.page_count, 2)
+            result.close()
+
     def test_pdf2imgs_alt(self):
         pdf2imgs(
             input_file=self.INPUT_PDF,
