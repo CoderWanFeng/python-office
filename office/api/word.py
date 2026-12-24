@@ -167,3 +167,31 @@ def docx_batch_replace(input_path: str, old_text, new_text=None, output_dir: str
     return _impl(input_path=input_path, old_text=old_text, new_text=new_text,
                  output_dir=output_dir, recursive=recursive,
                  include_headers=include_headers, include_footers=include_footers)
+
+
+def word2excel(input_path: str, output_path: str = './', mode: str = None,
+               template_file: str = None, table_index=None, header: bool = True,
+               include_source: bool = True, recursive: bool = True) -> dict:
+    """Extract and aggregate tables from one or more Word (.docx) files into Excel.
+
+    从单个或多个 Word (.docx) 文档中提取并汇总表格到 Excel，支持列表汇总（rows）、
+    表单键值汇总（kv，可配空白模板自动定位字段）与分表导出（sheets），跨平台可用。
+
+    Args:
+        input_path (str): input .docx file or folder / 输入 .docx 文件或文件夹路径
+        output_path (str, optional): output directory or .xlsx path / 输出目录或 .xlsx 路径
+        mode (str, optional): aggregation mode: 'rows', 'kv', or 'sheets' / 汇总模式
+        template_file (str, optional): blank .docx form template for kv mode / 空白模板路径
+        table_index (int | list, optional): 0-based table index(es) to extract / 指定表格序号
+        header (bool, optional): treat first row as header / 首行是否作为表头
+        include_source (bool, optional): include source filename column / 是否附带来源列
+        recursive (bool, optional): scan subdirectories when input_path is a folder / 是否递归子目录
+
+    Returns:
+        dict: extraction summary including output_file, files, tables_extracted and rows_written / 汇总结果
+    """
+    from office.lib.word.word2excel import word2excel as _impl
+    return _impl(input_path=input_path, output_path=output_path, mode=mode,
+                 template_file=template_file, table_index=table_index,
+                 header=header, include_source=include_source,
+                 recursive=recursive)

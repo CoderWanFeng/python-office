@@ -6,6 +6,7 @@ from .doc2docx import doc2docx
 from .docx2doc import docx2doc
 from .docx4imgs import docx4imgs
 from .docx_replace import docx_replace
+from .word2excel import word2excel
 
 __all__ = [
     'docx2pdf',
@@ -14,4 +15,5 @@ __all__ = [
     'docx2doc',
     'docx4imgs',
     'docx_replace',
+    'word2excel',
 ]
