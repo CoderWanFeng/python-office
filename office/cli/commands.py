@@ -10,8 +10,9 @@ Declarative registry of the `po` command.
 
 - ``module``：延迟导入的 ``office.api`` 模块路径
 - ``help``：模块级帮助文本
-- ``platforms``：``None`` 表示全平台；否则为允许的 ``sys.platform`` 列表
-- ``commands``：子命令名 -> {help, params}
+- ``platforms``：``None`` 表示全平台；否则为允许的 ``sys.platform`` 列表。
+  命令级 ``platforms`` 可覆盖模块级限制（例如跨平台的 Word 文档替换命令）。
+- ``commands``：子命令名 -> {help, params, platforms?}
 
 参数字段：
 
@@ -755,6 +756,7 @@ MODULES = {
             },
             "docx_replace": {
                 "help": "Replace text in a docx file keeping the formatting",
+                "platforms": None,
                 "params": [
                     {"name": "input_file", "positional": True, "metavar": "DOCX",
                      "help": "input docx file"},
@@ -772,6 +774,7 @@ MODULES = {
             },
             "docx_batch_replace": {
                 "help": "Replace text in docx files under a folder",
+                "platforms": None,
                 "params": [
                     {"name": "input_path", "positional": True, "metavar": "DIR",
                      "help": "input docx file or folder"},

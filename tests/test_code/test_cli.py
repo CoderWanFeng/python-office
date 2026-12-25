@@ -134,6 +134,9 @@ def test_registry_word_is_windows_only():
         "docx2pdf", "merge4docx", "doc2docx", "docx2doc", "docx4imgs",
         "docx_replace", "docx_batch_replace",
     }
+    # 仅依赖 python-docx 的替换命令跨平台，显式覆盖模块级 win32 限制
+    assert word["commands"]["docx_replace"]["platforms"] is None
+    assert word["commands"]["docx_batch_replace"]["platforms"] is None
 
 
 def test_registry_excel_covers_workbook_toolkit():
@@ -601,6 +604,22 @@ def test_dispatch_blocks_windows_only_module_on_other_platforms(monkeypatch):
         dispatch("word", "docx2pdf", args, commands.MODULES)
 
 
+def test_dispatch_command_platform_override_can_restrict(monkeypatch):
+    monkeypatch.setattr(sys, "platform", "linux")
+    registry = {
+        "word": {
+            "module": "office.api.word",
+            "platforms": ["win32"],
+            "commands": {"docx_replace": {"platforms": ["darwin"]}},
+        }
+    }
+    with pytest.raises(
+        CliError,
+        match="command 'word.docx_replace' is only available on: darwin",
+    ):
+        dispatch("word", "docx_replace", argparse.Namespace(), registry)
+
+
 # ---------------------------------------------------------------------------
 # 6. 输出层
 # ---------------------------------------------------------------------------
@@ -692,13 +711,30 @@ def test_dispatch_excel_column_stats_prints_json_in_text_mode(capsys):
     assert json.loads(capsys.readouterr().out) == stats
 
 
-def test_dispatch_docx_batch_replace_delegates(capsys):
+def test_dispatch_docx_replace_cross_platform(monkeypatch, capsys):
+    calls = []
+
+    def fake_replace(input_file, old_text, new_text=None, output_file=None,
+                     include_headers=True, include_footers=True):
+        calls.append((input_file, old_text, new_text, output_file))
+
+    monkeypatch.setattr(sys, "platform", "linux")
+    with mock.patch("office.api.word.docx_replace", new=fake_replace):
+        code = main(["word", "docx_replace", "a.docx", "旧", "新",
+                     "--output-file", "b.docx"])
+    assert code == 0
+    assert calls == [("a.docx", "旧", "新", "b.docx")]
+    assert capsys.readouterr().out == ""
+
+
+def test_dispatch_docx_batch_replace_delegates(monkeypatch, capsys):
     calls = []
 
     def fake_batch(input_path, old_text, new_text=None, output_dir=None,
                    recursive=True, include_headers=True, include_footers=True):
         calls.append((input_path, old_text, new_text, recursive))
 
+    monkeypatch.setattr(sys, "platform", "linux")
     with mock.patch("office.api.word.docx_batch_replace", new=fake_batch):
         code = main(["word", "docx_batch_replace", "docs", "旧", "新",
                      "--recursive", "false"])
