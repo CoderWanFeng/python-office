@@ -58,7 +58,7 @@ import office  # one import, all features available
 | | Feature |
 |---|---|
 | 🎯 **One-line code** | 90% of features need only `office.module.method()` — zero learning curve |
-| 🧩 **86 Skills** | Every feature independently importable, install only what you need |
+| 🧩 **86 Skills** | Source-repository Skill wrappers; install only the dependencies you need |
 | 🤖 **AI-friendly** | Each Skill ships `SKILL.md` + YAML, recognizable by Codex / Claude / Cursor |
 | 🌏 **Beginner-friendly** | Full tutorials, video guides, and an active WeChat community |
 | 🪶 **Lightweight** | `pip install popdf / poimage / poword` for sub-libraries — no bloat |
@@ -99,7 +99,9 @@ import office  # one import, all features available
 
 ## 🧩 Skills system (86 ready-to-use Skills)
 
-`python-office` ships with a built-in **Skill system**: the library's 86 methods are wrapped as 86 independently importable Skills, each with its own `SKILL.md` documentation.
+`python-office` ships with a built-in **Skill system**: the source repository wraps the library's 86 methods as 86 independently importable Skills, each with its own `SKILL.md` documentation.
+
+**Installation note:** the PyPI package intentionally excludes the top-level `skills/` directory. After `pip install python-office`, use the public `office` APIs. To use the `from skills.*` examples, clone this repository, install the relevant dependencies, and run Python from the repository root (or add it to your module search path).
 
 > 💡 **Why Skills?** Skills let Codex, Claude, Cursor and other AI tools **automatically recognize** your request and call the right function.
 
@@ -112,7 +114,7 @@ compress_image(input_file='photo.jpg', output_file='photo_small.jpg', quality=30
 from skills.pdf import pdf2docx
 pdf2docx(input_file='report.pdf', output_file='report.docx')
 
-# Option 3: Original office style (still works)
+# Option 3: Public API (works with the installed package)
 import office
 office.image.compress_image(input_file='photo.jpg', output_file='photo_small.jpg', quality=30)
 ```
@@ -176,26 +178,25 @@ po --json tools url2ip www.python-office.com   # one-line JSON for scripts & age
 
 ## 🚀 Quick Start
 
+After installing `python-office`, use the public API:
+
 ```python
+import office
+
 # 1. PDF → Word
-from skills.pdf import pdf2docx
-pdf2docx(input_file='report.pdf', output_file='report.docx')
+office.pdf.pdf2docx(input_file='report.pdf', output_file='report.docx')
 
 # 2. Compress an image
-from skills.image import compress_image
-compress_image(input_file='big.jpg', output_file='small.jpg', quality=30)
+office.image.compress_image(input_file='big.jpg', output_file='small.jpg', quality=30)
 
 # 3. Add a watermark to an image
-from skills.image import add_watermark
-add_watermark(file='photo.jpg', mark='@python-office')
+office.image.add_watermark(file='photo.jpg', mark='@python-office')
 
 # 4. Generate a word cloud
-from skills.image import txt2wordcloud
-txt2wordcloud(filename='article.txt', result_file='wordcloud.png')
+office.image.txt2wordcloud(filename='article.txt', result_file='wordcloud.png')
 
 # 5. Generate a QR code
-from skills.tools import qrcodetools
-qrcodetools(url='https://www.python-office.com', output='qrcode.png')
+office.tools.qrcodetools(url='https://www.python-office.com', output='qrcode.png')
 ```
 
 > 🎬 Video tutorials: <https://www.python-office.com/video/video.html>
@@ -203,6 +204,8 @@ qrcodetools(url='https://www.python-office.com', output='qrcode.png')
 ---
 
 ## 💡 Featured Skills
+
+The following `from skills.*` examples require the source checkout described above.
 
 <details>
 <summary>📊 <b>Excel Processing</b> (click to expand)</summary>
@@ -285,7 +288,7 @@ python-office fits the following roles and scenarios:
 
 ## 🛠️ Components
 
-Each feature is accessible via the traditional `import office` style, or directly from `skills.xxx`.
+Use the public `office` APIs with the installed package. The `skills.xxx` wrappers in the source repository are also available when the repository root is on the Python module search path.
 
 | Module | Description | Skills Path |
 |--------|-------------|-------------|

@@ -62,7 +62,7 @@ import office  # 一行导入，所有功能立刻可用
 | | 功能 |
 |---|---|
 | 🎯 **一行代码** | 90% 的功能只需 `office.模块.方法()`，零学习成本 |
-| 🧩 **86 个 Skills** | 每个功能独立可调，按需使用，不冗余 |
+| 🧩 **86 个 Skills** | 源码仓库中的 Skill 封装，按实际功能安装所需依赖 |
 | 🤖 **AI 友好** | 每个 Skill 都有 `SKILL.md` + YAML 描述，Codex/Claude/Cursor 可直接识别 |
 | 🌏 **中文优先** | 全中文文档、视频教程、微信答疑群 |
 | 🪶 **轻量灵活** | 不需要的功能可以不安装：`pip install popdf` / `poimage` / `poword` |
@@ -103,7 +103,9 @@ import office  # 一行导入，所有功能立刻可用
 
 ## 🧩 Skills 体系（86 个开箱即用）
 
-`python-office` 内置了一套 **Skill 体系**：把库里的 86 个方法封装成 86 个独立可调用的 Skill，每个 Skill 有自己的 `SKILL.md` 文档，可以单独 import，也可以整体使用。
+`python-office` 内置了一套 **Skill 体系**：源码仓库把库里的 86 个方法封装成 86 个独立可调用的 Skill，每个 Skill 有自己的 `SKILL.md` 文档。
+
+**安装说明：** PyPI 安装包有意排除了顶层 `skills/` 目录。执行 `pip install python-office` 后，请使用公开的 `office` API。如果需要运行 `from skills.*` 示例，请克隆本仓库、安装相关依赖，并从仓库根目录运行 Python（或将该目录加入模块搜索路径）。
 
 > 💡 **为什么是 Skill？** 借助 Skill，Codex、Claude、Cursor 等 AI 工具可以**自动识别**你的需求并调用对应功能。
 
@@ -116,7 +118,7 @@ compress_image(input_file='photo.jpg', output_file='photo_small.jpg', quality=30
 from skills.pdf import pdf2docx
 pdf2docx(input_file='report.pdf', output_file='report.docx')
 
-# 方式 3：原始的 office 方式（兼容）
+# 方式 3：公开的 office API（pip 安装后可用）
 import office
 office.image.compress_image(input_file='photo.jpg', output_file='photo_small.jpg', quality=30)
 ```
@@ -180,26 +182,25 @@ po --json tools url2ip www.python-office.com   # 单行 JSON 输出，方便脚�
 
 ## 🚀 Quick Start（5 行代码体验）
 
+安装 `python-office` 后，直接使用公开 API：
+
 ```python
+import office
+
 # 1. PDF 转 Word
-from skills.pdf import pdf2docx
-pdf2docx(input_file='report.pdf', output_file='report.docx')
+office.pdf.pdf2docx(input_file='report.pdf', output_file='report.docx')
 
 # 2. 批量压缩图片
-from skills.image import compress_image
-compress_image(input_file='big.jpg', output_file='small.jpg', quality=30)
+office.image.compress_image(input_file='big.jpg', output_file='small.jpg', quality=30)
 
 # 3. 给图片加水印
-from skills.image import add_watermark
-add_watermark(file='photo.jpg', mark='@python-office')
+office.image.add_watermark(file='photo.jpg', mark='@python-office')
 
 # 4. 文本生成词云
-from skills.image import txt2wordcloud
-txt2wordcloud(filename='article.txt', result_file='wordcloud.png')
+office.image.txt2wordcloud(filename='article.txt', result_file='wordcloud.png')
 
 # 5. 生成二维码
-from skills.tools import qrcodetools
-qrcodetools(url='https://www.python-office.com', output='qrcode.png')
+office.tools.qrcodetools(url='https://www.python-office.com', output='qrcode.png')
 ```
 
 > 🎬 视频教程：<https://www.python-office.com/video/video.html>
@@ -207,6 +208,8 @@ qrcodetools(url='https://www.python-office.com', output='qrcode.png')
 ---
 
 ## 💡 精选 Skill 一览
+
+以下 `from skills.*` 示例需要按照上面的安装说明准备源码仓库。
 
 <details>
 <summary>📊 <b>Excel 处理</b>（点击展开）</summary>
@@ -289,7 +292,7 @@ python-office 适用于以下人群和场景：
 
 ## 🛠️ 功能分类
 
-每个功能既支持传统的 `import office` 方式，也支持从 `skills.xxx` 单独调用。
+pip 安装后使用公开的 `office` API；将源码仓库根目录加入 Python 模块搜索路径后，也可使用仓库中的 `skills.xxx` 封装。
 
 | 模块 | 功能 | Skills 路径 |
 |------|------|-------------|
