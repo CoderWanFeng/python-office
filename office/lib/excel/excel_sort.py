@@ -268,19 +268,17 @@ def _normalize_sort_value(value):
 
 
 def _datetime_to_timestamp(value):
-    """把日期时间转换为可比较的时间戳。
+    """把日期时间转换为相对 Unix 纪元的秒数，不依赖系统时区与时间戳范围。
 
     Args:
         value (datetime.datetime): 待转换的日期时间。
 
     Returns:
-        float: 时间戳。Unix 时间范围之外的日期退化为按元组比较的数值，保证仍可排序。
+        float: 相对 1970-01-01 的秒数，保证全年份区间单调一致。
     """
-    try:
-        return value.timestamp()
-    except (OverflowError, OSError, ValueError):
-        # 极早或极晚的日期超出平台时间戳范围时，退化为整数形式的日期时间键。
-        return value.toordinal() * 86400.0 + value.hour * 3600.0 + value.minute * 60.0 + value.second
+    if value.tzinfo is not None:
+        value = value.astimezone(datetime.timezone.utc).replace(tzinfo=None)
+    return (value - datetime.datetime(1970, 1, 1)).total_seconds()
 
 
 def _row_to_dict(header, row):
