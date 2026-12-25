@@ -588,6 +588,20 @@ class TestExcelSort(_TempDirCase):
         result = excel_sort(self._make_scores(), '入职日期', ascending=False)
         self.assertEqual(self._names(result), ['张三', '孙八', '王五', '李四', '赵六', '钱七'])
 
+    def test_dates_before_1970_sort_chronologically(self):
+        dates = [
+            datetime.datetime(2024, 1, 1),
+            datetime.datetime(1969, 12, 31, 23, 59, 59, 200000),
+            datetime.datetime(1969, 12, 31, 23, 59, 59, 100000),
+            datetime.datetime(1970, 1, 1),
+            datetime.datetime(1800, 1, 1),
+        ]
+        path = _make_excel(self.path('old_dates.xlsx'), [[d] for d in dates], header=['日期'])
+        result = excel_sort(path, '日期')
+        self.assertEqual([row['日期'] for row in result['rows']], sorted(dates))
+        result = excel_sort(path, '日期', ascending=False)
+        self.assertEqual([row['日期'] for row in result['rows']], sorted(dates, reverse=True))
+
     def test_text_sort_case_insensitive(self):
         path = _make_excel(self.path('text.xlsx'), [['b'], ['A'], ['c'], ['B']], header=['名称'])
         result = excel_sort(path, '名称')
