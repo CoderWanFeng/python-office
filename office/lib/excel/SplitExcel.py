@@ -153,12 +153,17 @@ def process_xlsx(filepath: str, column: int, worksheet_name: str = None) -> str:
                 worksheet = workbook[worksheet_name]
             else:
                 worksheet = workbook.active
-            if column < 1 or worksheet.max_column < column:
-                return "最大列数是{}，取不到第{}列（列号从1开始）".format(worksheet.max_column, column)
+            worksheet.reset_dimensions()
+            rows = list(worksheet.iter_rows())
+            max_column = max((len(row) for row in rows), default=0)
+            if column < 1 or max_column < column:
+                return "最大列数是{}，取不到第{}列（列号从1开始）".format(max_column, column)
 
             split_data_dict = {}
-            for row in worksheet.rows:
+            for row in rows:
                 row_data = [cell.value if cell.value is not None else ' ' for cell in row]
+                if len(row_data) < max_column:
+                    row_data.extend([' '] * (max_column - len(row_data)))
                 temp_data = row_data[column - 1]
                 temp_data_list = split_data_dict.get(temp_data, [])
                 temp_data_list.append(row_data)
