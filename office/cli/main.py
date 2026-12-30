@@ -145,12 +145,29 @@ def main(argv=None, registry=None):
     """`po` 入口，返回进程退出码。"""
     registry = commands.MODULES if registry is None else registry
     parser = build_parser(registry)
-    args = parser.parse_args(argv)
+    # argparse exits before returning a Namespace for invalid arguments. Detect
+    # the explicit machine-readable flag before parsing; a positional value
+    # after the end-of-options marker must not switch output mode.
+    argv = list(sys.argv[1:] if argv is None else argv)
+    option_args = argv[:argv.index("--")] if "--" in argv else argv
+    json_requested = "--json" in option_args
+    try:
+        args = parser.parse_args(argv)
+    except SystemExit as exc:
+        if exc.code != 2 or not json_requested:
+            raise
+        # argparse has already written the detailed diagnostic to stderr.
+        # Keep the shell exit status and avoid duplicating raw argument values
+        # (which may be confidential) into the machine-readable result.
+        output.emit_error("invalid arguments (see stderr)", as_json=True)
+        return 2
     if args.version:
         print("po %s (python-office)" % _version())
         return 0
     if not args.module:
         parser.print_help(sys.stderr)
+        if args.json:
+            output.emit_error("module is required", as_json=True)
         return 2
     try:
         result = dispatch(args.module, args.command, args, registry, as_json=args.json)
