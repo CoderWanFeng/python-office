@@ -116,8 +116,8 @@ def test_registry_covers_core_modules():
         "word", "ppt", "video", "web", "ocr", "wechat",
     }
     total = sum(len(m["commands"]) for m in commands.MODULES.values())
-    assert total == 72  # 42 (first wave) + 5 (word) + 3 (ppt) + 10 (video)
-    # + 12 (excel 9, word 2, file 1) + web/ocr/wechat
+    assert total == 76  # 42 (first wave) + 5 (word) + 3 (ppt) + 10 (video)
+    # + 12 (excel 9, word 2, file 1) + web/ocr/wechat + pdf 4 (split/encrypt/decrypt/del)
 
 
 def test_registry_core_modules_are_cross_platform():
