@@ -11,7 +11,7 @@
 - 注册表（office.cli.commands）自包含参数信息，构建解析器零 import；
 - 只有分发时才 ``importlib.import_module`` 对应的 ``office.api`` 模块，
   并把导入期输出重定向到 stderr，避免污染 ``--json`` 的 stdout；
-- 分发前按平台守卫拦截 Windows-only 模块，给出干净报错；
+- 分发前按平台守卫拦截 Windows-only 模块，命令级 platforms 可覆盖模块默认限制；
 - 传参前用 ``inspect.signature`` 过滤，注册表多写的参数不会传进 api。
 """
 
@@ -121,11 +121,16 @@ def _version():
 def dispatch(module_name, command_name, namespace, registry, as_json=False):
     """延迟导入目标模块并调用 api 函数，返回其返回值。"""
     module = registry[module_name]
-    allowed = module.get("platforms")
+    command = module.get("commands", {}).get(command_name, {})
+    allowed = command.get("platforms", module.get("platforms"))
     if allowed and sys.platform not in allowed:
+        subject = (
+            "command '%s.%s'" % (module_name, command_name)
+            if "platforms" in command else "module '%s'" % module_name
+        )
         raise CliError(
-            "module '%s' is only available on: %s (current: %s)"
-            % (module_name, ", ".join(allowed), sys.platform))
+            "%s is only available on: %s (current: %s)"
+            % (subject, ", ".join(allowed), sys.platform))
     # office 包导入期可能打印横幅（首次运行提示），重定向到 stderr 保持 stdout 干净
     with contextlib.redirect_stdout(sys.stderr):
         target = importlib.import_module(module["module"])
